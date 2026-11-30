@@ -14,6 +14,8 @@ import { API_LIMITS } from '../types/api'
 interface UploadScreenProps {
   aiEnabled: boolean
   photos: readonly Photo[]
+  /** HEIC photos still being converted. */
+  converting?: number
   detection: AsyncState
   onAddPhotos: (files: readonly File[]) => void
   onRemovePhoto: (id: string) => void
@@ -64,11 +66,12 @@ function OfflineStart(props: UploadScreenProps) {
 function PhotoUpload(props: UploadScreenProps) {
   const headingRef = useScreenFocus<HTMLHeadingElement>()
   const { photos, detection, onAddPhotos, onRemovePhoto, onDetect, onEnterManually } = props
+  const converting = props.converting ?? 0
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const calm = useReducedMotion() ?? false
   const busy = detection.status === 'loading'
-  const full = photos.length >= API_LIMITS.maxImages
+  const full = photos.length + converting >= API_LIMITS.maxImages
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onAddPhotos(Array.from(event.target.files ?? []))
@@ -124,7 +127,7 @@ function PhotoUpload(props: UploadScreenProps) {
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         multiple
         className="visually-hidden"
         aria-label="Choose photos"
@@ -132,7 +135,7 @@ function PhotoUpload(props: UploadScreenProps) {
         onChange={handleChange}
       />
 
-      {photos.length === 0 ? (
+      {photos.length === 0 && converting === 0 ? (
         <button
           type="button"
           className={`dropzone${dragging ? ' dropzone--over' : ''}`}
@@ -159,7 +162,7 @@ function PhotoUpload(props: UploadScreenProps) {
           {...dropHandlers}
         >
           <p className="photo-panel__count tabular">
-            {photos.length} of {API_LIMITS.maxImages} photos
+            {photos.length + converting} of {API_LIMITS.maxImages} photos
           </p>
           <ul className="photo-grid">
             <AnimatePresence mode="popLayout">
@@ -195,6 +198,12 @@ function PhotoUpload(props: UploadScreenProps) {
                 </m.li>
               ))}
             </AnimatePresence>
+            {Array.from({ length: converting }, (_, index) => (
+              <li key={`converting-${String(index)}`} className="photo-tile photo-tile--converting">
+                <span className="spinner" aria-hidden="true" />
+                <span role="status">Converting iPhone photo…</span>
+              </li>
+            ))}
             {!full && (
               <m.li layout key="add">
                 <button
@@ -219,7 +228,7 @@ function PhotoUpload(props: UploadScreenProps) {
           <button
             type="button"
             className="button button--primary"
-            disabled={busy}
+            disabled={busy || converting > 0}
             aria-busy={busy}
             onClick={onDetect}
           >

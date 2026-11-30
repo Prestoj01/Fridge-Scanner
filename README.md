@@ -12,7 +12,7 @@ Snap a photo of your fridge or pantry and get healthy recipes, with steps, from 
 
 ## How it works
 
-1. **Photos.** Add up to four photos, or drop or paste them on desktop. They are downscaled in the browser before upload.
+1. **Photos.** Add up to four photos, or drop or paste them on desktop. iPhone HEIC photos work in every browser: where the browser cannot read them, they are converted to JPEG on the device first. They are downscaled in the browser before upload.
 2. **Ingredients.** A vision model lists the food it can see. You confirm, add, or remove items, then set preferences: diet, a health goal (high protein, low carb, or light), how long you have, foods to leave out, cuisine, and servings.
 3. **Recipes.** The model suggests healthy recipes that use what you have, shows what you would still need to buy, and gives step-by-step instructions.
 
@@ -67,6 +67,7 @@ Everything runs on free tiers: GitHub Pages, Cloudflare Workers, and the Gemini 
 
 - [Vite](https://vite.dev/) + [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) (strict), plain CSS, React state only
 - [Motion](https://motion.dev/) for springs, morphing, layout and scroll animations; [Lucide](https://lucide.dev/) icons; Playfair Display and Archivo fonts, self-hosted
+- [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0) to convert iPhone photos, loaded only when needed
 - [Cloudflare Workers](https://developers.cloudflare.com/workers/) for the API, with no runtime dependencies
 - [Gemini API](https://aistudio.google.com/) for image understanding and recipe generation
 - [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/), ESLint, Prettier

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, detectIngredients, fetchRecipes } from '../lib/api'
 import { API_URL } from '../lib/config'
+import { isPhotoFile, looksLikeHeic, toBrowserImage } from '../lib/heic'
 import { prepareImage } from '../lib/image'
 import { addIngredients } from '../lib/ingredients'
 import { loadPantry, savePantry } from '../lib/pantry'
@@ -31,7 +32,9 @@ export interface ScanFlow {
   detectedCount: number | null
   generation: AsyncState
   goBack: () => void
-  addPhotos: (files: readonly File[]) => void
+  addPhotos: (files: readonly File[]) => Promise<void>
+  /** How many HEIC photos are being converted right now. */
+  converting: number
   removePhoto: (id: string) => void
   detect: () => Promise<void>
   enterManually: () => void
@@ -116,6 +119,8 @@ export function useScanFlow(): ScanFlow {
   const [refineNote, setRefineNote] = useState<string | null>(null)
   const [fallbackNote, setFallbackNote] = useState<string | null>(null)
   const [staples, setStaples] = useState<Staple[]>(loadStaples)
+  /** Photos still being converted from HEIC. */
+  const [converting, setConverting] = useState(0)
 
   useEffect(() => {
     savePantry({ ingredients: [...ingredients], preferences })
@@ -151,19 +156,42 @@ export function useScanFlow(): ScanFlow {
     setStep((current) => previousStep(current) ?? current)
   }
 
-  const addPhotos = (files: readonly File[]) => {
-    const room = API_LIMITS.maxImages - photos.length
-    const added = files
-      .filter((file) => file.type.startsWith('image/'))
-      .slice(0, Math.max(room, 0))
-      .map((file) => ({
-        id: crypto.randomUUID(),
-        name: file.name,
-        file,
-        url: URL.createObjectURL(file),
-      }))
-    if (added.length > 0) setPhotos((current) => [...current, ...added])
+  const addPhotos = async (files: readonly File[]) => {
+    const room = API_LIMITS.maxImages - photos.length - converting
+    const chosen = files.filter(isPhotoFile).slice(0, Math.max(room, 0))
+    if (chosen.length === 0) return
     setDetection(IDLE)
+    // HEIC photos may need converting first, which takes a moment.
+    const slow = chosen.filter(looksLikeHeic).length
+    setConverting((count) => count + slow)
+    try {
+      const ready = await Promise.allSettled(chosen.map(toBrowserImage))
+      const added = ready.flatMap((result) =>
+        result.status === 'fulfilled'
+          ? [
+              {
+                id: crypto.randomUUID(),
+                name: result.value.name,
+                file: result.value,
+                url: URL.createObjectURL(result.value),
+              },
+            ]
+          : [],
+      )
+      const failed = ready.find((result) => result.status === 'rejected')
+      if (added.length > 0) {
+        setPhotos((current) => [...current, ...added].slice(0, API_LIMITS.maxImages))
+      }
+      if (failed) {
+        setDetection({
+          status: 'error',
+          message:
+            failed.reason instanceof Error ? failed.reason.message : 'Could not read a photo.',
+        })
+      }
+    } finally {
+      setConverting((count) => count - slow)
+    }
   }
 
   const removePhoto = (id: string) => {
@@ -361,6 +389,7 @@ export function useScanFlow(): ScanFlow {
     aiEnabled,
     step,
     photos,
+    converting,
     ingredients,
     recipes,
     preferences,

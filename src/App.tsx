@@ -147,7 +147,8 @@ function Kitchen() {
                             aiEnabled={flow.aiEnabled}
                             photos={flow.photos}
                             detection={flow.detection}
-                            onAddPhotos={flow.addPhotos}
+                            onAddPhotos={(files) => void flow.addPhotos(files)}
+                            converting={flow.converting}
                             onRemovePhoto={flow.removePhoto}
                             onDetect={() => void flow.detect()}
                             onEnterManually={flow.enterManually}
