@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="error-state" role="alert">
           <Icon icon={TriangleAlert} size={32} />
           <h2>Something went wrong</h2>
-          <p>The page hit an unexpected error. Your photos and ingredients are still here.</p>
+          <p>The page hit an unexpected error. Your ingredients are still here.</p>
           <button type="button" className="button button--primary" onClick={this.handleRetry}>
             Try again
           </button>

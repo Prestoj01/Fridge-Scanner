@@ -1,6 +1,6 @@
 import type { Goal, Nutrition } from '../types'
 
-/** What each health goal means per serving. Shared by the library and the AI prompt. */
+/** What each health goal means per serving, for the recipe library. */
 export const GOAL_RULES: Record<
   Exclude<Goal, 'balanced'>,
   { prompt: string; fits: (n: Nutrition) => boolean }

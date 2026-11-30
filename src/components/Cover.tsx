@@ -10,11 +10,6 @@ import { useEffect, useRef } from 'react'
 import type { FoodKind } from '../lib/foodKind'
 import { Food } from './food/Food'
 
-interface CoverProps {
-  /** Busy covers spin their foods faster, e.g. while photos are read. */
-  busy?: boolean
-}
-
 interface Placement {
   kind: FoodKind
   /** Center position in % of the cover. */
@@ -42,19 +37,16 @@ function FloatingFood({
   index,
   pointerX,
   pointerY,
-  busy,
   calm,
 }: {
   placement: Placement
   index: number
   pointerX: MotionValue<number>
   pointerY: MotionValue<number>
-  busy: boolean
   calm: boolean
 }) {
   const x = useTransform(pointerX, (value) => value * 28 * placement.depth)
   const y = useTransform(pointerY, (value) => value * 20 * placement.depth)
-  const sway = busy ? 360 : 8
 
   return (
     <m.div
@@ -73,18 +65,8 @@ function FloatingFood({
       transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.15 + index * 0.08 }}
     >
       <m.div
-        animate={
-          calm
-            ? {}
-            : busy
-              ? { rotate: [0, sway], y: [0, -14, 0] }
-              : { y: [0, -12, 0], rotate: [0, sway, 0] }
-        }
-        transition={{
-          duration: busy ? 1.4 + index * 0.15 : placement.bob,
-          repeat: Infinity,
-          ease: busy ? 'linear' : 'easeInOut',
-        }}
+        animate={calm ? {} : { y: [0, -12, 0], rotate: [0, 8, 0] }}
+        transition={{ duration: placement.bob, repeat: Infinity, ease: 'easeInOut' }}
         whileHover={{ scale: 1.18, rotate: [0, -12, 10, 0], transition: { duration: 0.5 } }}
       >
         <Food kind={placement.kind} size={placement.size} className="cover__art" />
@@ -97,7 +79,7 @@ function FloatingFood({
  * The magazine cover: a bold color block with glossy foods floating at
  * different depths. They bob, follow the pointer, and wiggle on hover.
  */
-export function Cover({ busy = false }: CoverProps) {
+export function Cover() {
   const calm = useReducedMotion() ?? false
   const ref = useRef<HTMLDivElement>(null)
   const rawX = useMotionValue(0)
@@ -142,7 +124,6 @@ export function Cover({ busy = false }: CoverProps) {
           index={index}
           pointerX={pointerX}
           pointerY={pointerY}
-          busy={busy}
           calm={calm}
         />
       ))}

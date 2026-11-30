@@ -34,10 +34,6 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
-          # Set this repository variable to the Worker URL to turn on AI features.
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
-          # Optional: a Cloudflare Turnstile site key to turn on the bot check.
-          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -56,7 +52,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Offline mode (no API URL), so the tests never depend on the AI service.
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       # Missing visual baselines are created; existing ones are compared.

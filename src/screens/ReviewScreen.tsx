@@ -16,8 +16,6 @@ import type { Ingredient, Preferences } from '../types'
 
 interface ReviewScreenProps {
   ingredients: readonly Ingredient[]
-  /** How many ingredients the last photo detection found, or null if none ran. */
-  detectedCount: number | null
   preferences: Preferences
   onAddIngredient: (name: string) => void
   onRemoveIngredient: (id: string) => void
@@ -33,25 +31,13 @@ function plural(count: number, word: string): string {
   return `${String(count)} ${word}${count === 1 ? '' : 's'}`
 }
 
-function headline(count: number, detectedCount: number | null): string {
-  if (detectedCount !== null && detectedCount > 0) {
-    return `We spotted *${plural(detectedCount, 'ingredient')}*`
-  }
+function headline(count: number): string {
   if (count === 0) return 'What do you have to *cook with?*'
   return `*${plural(count, 'ingredient')}* on your list`
 }
 
-function intro(detectedCount: number | null): string {
-  if (detectedCount === null)
-    return 'Type an ingredient and press Enter. Separate several with commas.'
-  if (detectedCount === 0)
-    return 'We could not spot any food in those photos. Type what you have instead.'
-  return 'Remove anything we got wrong and add what we missed.'
-}
-
 export default function ReviewScreen({
   ingredients,
-  detectedCount,
   preferences,
   onAddIngredient,
   onRemoveIngredient,
@@ -87,9 +73,11 @@ export default function ReviewScreen({
     <section className="screen" aria-labelledby="review-heading">
       <header className="screen__header">
         <h2 id="review-heading" ref={headingRef} tabIndex={-1}>
-          <RevealText text={headline(ingredients.length, detectedCount)} />
+          <RevealText text={headline(ingredients.length)} />
         </h2>
-        <p className="screen__intro">{intro(detectedCount)}</p>
+        <p className="screen__intro">
+          Type an ingredient and press Enter. Separate several with commas.
+        </p>
       </header>
 
       <form className="input-group" onSubmit={handleSubmit}>

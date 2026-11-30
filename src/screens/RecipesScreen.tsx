@@ -5,27 +5,16 @@ import { Icon } from '../components/Icon'
 import { Notice } from '../components/Notice'
 import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
-import { MixingBowl } from '../components/MixingBowl'
 import { RecipeCard } from '../components/RecipeCard'
-import { RecipeSkeleton } from '../components/RecipeSkeleton'
-import type { Refining } from '../hooks/useScanFlow'
-import type { AsyncState, Recipe } from '../types'
+import type { Recipe } from '../types'
 
 interface RecipesScreenProps {
   recipes: readonly Recipe[]
-  /** The user's ingredient names, for the loading scene. */
-  ingredientNames: readonly string[]
   /** Ingredients marked to use up first. */
   useSoon?: readonly string[]
-  generation: AsyncState
-  onRetry: () => void
-  onUseLibrary: () => void
   onBack: () => void
   onReset: () => void
-  refining: Refining
   refineNote: string | null
-  /** Shown when the built-in library stands in for the AI. */
-  fallbackNote?: string | null
   onSwap: (id: string) => void
   onMore: () => void
 }
@@ -46,63 +35,17 @@ function summaryLine(recipes: readonly Recipe[]): string {
 
 export default function RecipesScreen({
   recipes,
-  ingredientNames,
   useSoon = [],
-  generation,
-  onRetry,
-  onUseLibrary,
   onBack,
   onReset,
-  refining,
   refineNote,
-  fallbackNote = null,
   onSwap,
   onMore,
 }: RecipesScreenProps) {
   // In the two-up desktop spread, an open first card would leave a hole beside it.
   const twoUp = typeof window.matchMedia === 'function' && window.matchMedia(TWO_UP).matches
-  const headingRef = useScreenFocus<HTMLHeadingElement>(generation.status)
+  const headingRef = useScreenFocus<HTMLHeadingElement>()
   const calm = useReducedMotion() ?? false
-  if (generation.status === 'loading') {
-    return (
-      <section className="screen" aria-labelledby="recipes-heading" aria-busy="true">
-        <header className="screen__header">
-          <h2 id="recipes-heading" ref={headingRef} tabIndex={-1}>
-            <RevealText text="Finding *healthy* recipes…" />
-          </h2>
-          <p className="screen__intro" role="status">
-            Matching your ingredients. This takes a few seconds.
-          </p>
-        </header>
-        <MixingBowl names={ingredientNames} />
-        <div className="recipe-list">
-          <RecipeSkeleton />
-        </div>
-      </section>
-    )
-  }
-
-  if (generation.status === 'error') {
-    return (
-      <section className="screen" aria-labelledby="recipes-heading">
-        <header className="screen__header">
-          <h2 id="recipes-heading" ref={headingRef} tabIndex={-1}>
-            <RevealText text="We could not *get recipes*" />
-          </h2>
-        </header>
-        <Notice tone="error">{generation.message}</Notice>
-        <div className="screen__actions">
-          <button type="button" className="button button--primary" onClick={onRetry}>
-            Try again
-          </button>
-          <button type="button" className="button button--ghost" onClick={onUseLibrary}>
-            Use built-in recipes
-          </button>
-        </div>
-      </section>
-    )
-  }
-
   if (recipes.length === 0) {
     return (
       <section className="screen" aria-labelledby="recipes-heading">
@@ -133,18 +76,7 @@ export default function RecipesScreen({
           />
         </h2>
         <p className="screen__intro">{summaryLine(recipes)}</p>
-        {fallbackNote === null && recipes.some((recipe) => recipe.source === 'library') && (
-          <p className="screen__source">From the built-in library</p>
-        )}
       </header>
-      {fallbackNote !== null && (
-        <Notice>
-          {fallbackNote}{' '}
-          <button type="button" className="link-button" onClick={onRetry}>
-            Try the AI again
-          </button>
-        </Notice>
-      )}
       <ul className="recipe-list">
         {recipes.map((recipe, index) => (
           <m.li
@@ -170,29 +102,14 @@ export default function RecipesScreen({
               onSwap={() => {
                 onSwap(recipe.id)
               }}
-              swapping={refining.kind === 'swap' && refining.id === recipe.id}
-              busy={refining.kind !== 'idle'}
             />
           </m.li>
         ))}
       </ul>
       {refineNote !== null && <Notice>{refineNote}</Notice>}
       <div className="screen__actions">
-        <button
-          type="button"
-          className="button button--primary"
-          disabled={refining.kind !== 'idle'}
-          aria-busy={refining.kind === 'more'}
-          onClick={onMore}
-        >
-          {refining.kind === 'more' ? (
-            <>
-              <span className="spinner" aria-hidden="true" />
-              Finding more…
-            </>
-          ) : (
-            'More ideas'
-          )}
+        <button type="button" className="button button--primary" onClick={onMore}>
+          More ideas
         </button>
         <button type="button" className="button button--ghost" onClick={onReset}>
           <Icon icon={RotateCcw} size={16} />

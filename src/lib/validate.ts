@@ -1,8 +1,7 @@
 /**
- * Defensive parsing of untrusted JSON. Used by the Worker on model output
- * and by the web app on API responses, so neither trusts the other blindly.
+ * Defensive parsing of untrusted JSON: anything read back from browser
+ * storage or a shared link, which may be old, edited, or broken.
  */
-import { API_LIMITS } from '../types/api'
 import {
   ALLERGENS,
   CUISINES,
@@ -18,7 +17,6 @@ import {
   type Preferences,
   type RecipeContent,
 } from '../types'
-import { normalizeIngredientName } from './ingredients'
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -40,19 +38,6 @@ function cleanTextList(value: unknown, maxItems: number, maxLength: number): str
 function cleanCount(value: unknown, fallback: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
   return Math.min(Math.max(Math.round(value), 1), max)
-}
-
-/** Normalizes, de-duplicates, and caps a list of ingredient names. */
-export function parseIngredientNames(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  const names = new Set<string>()
-  for (const item of value) {
-    if (typeof item !== 'string') continue
-    const name = normalizeIngredientName(item).slice(0, API_LIMITS.maxIngredientLength)
-    if (name !== '') names.add(name)
-    if (names.size >= API_LIMITS.maxIngredients) break
-  }
-  return [...names]
 }
 
 export function parseDiet(value: unknown): Diet {
@@ -98,14 +83,6 @@ export function parseRecipe(value: unknown): RecipeContent | null {
     healthNote: cleanText(value.healthNote, 300),
     ...(nutrition ? { nutrition } : {}),
   }
-}
-
-export function parseRecipes(value: unknown): RecipeContent[] {
-  if (!Array.isArray(value)) return []
-  return value
-    .map(parseRecipe)
-    .filter((recipe): recipe is RecipeContent => recipe !== null)
-    .slice(0, API_LIMITS.maxRecipes)
 }
 
 /** Reads preferences from untrusted input, falling back to defaults field by field. */

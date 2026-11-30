@@ -54,8 +54,6 @@ function serviceWorker(): Plugin {
         (name) =>
           !name.endsWith('.map') &&
           name !== 'index.html' &&
-          // The HEIC converter is large and only needed for some photos.
-          !name.includes('heic') &&
           !/(cyrillic|greek|vietnamese|latin-ext)/.test(name),
       )
       const files = ['./', ...PUBLIC_FILES, ...built]

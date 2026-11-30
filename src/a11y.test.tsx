@@ -1,11 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import App from './App'
-
-// Offline mode: no backend URL configured.
-vi.mock('./lib/config', () => ({ API_URL: '' }))
 
 /** Runs axe on the whole page. Contrast needs real layout, so a browser check covers it instead. */
 async function violations(): Promise<string[]> {

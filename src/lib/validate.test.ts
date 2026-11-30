@@ -1,24 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  parseDiet,
-  parseIngredientNames,
-  parsePreferences,
-  parseRecipe,
-  parseRecipes,
-} from './validate'
-
-describe('parseIngredientNames', () => {
-  it('normalizes, de-duplicates, and drops non-strings', () => {
-    expect(parseIngredientNames([' Eggs ', 'eggs', 42, '', 'Red  Onion'])).toEqual([
-      'eggs',
-      'red onion',
-    ])
-  })
-
-  it('returns an empty list for non-arrays', () => {
-    expect(parseIngredientNames('eggs')).toEqual([])
-  })
-})
+import { parseDiet, parsePreferences, parseRecipe } from './validate'
 
 describe('parseDiet', () => {
   it('falls back to any', () => {
@@ -53,14 +34,6 @@ describe('parseRecipe', () => {
     expect(parseRecipe({ ...valid, title: '' })).toBeNull()
     expect(parseRecipe({ ...valid, steps: [] })).toBeNull()
     expect(parseRecipe('nope')).toBeNull()
-  })
-})
-
-describe('parseRecipes', () => {
-  it('keeps only valid recipes', () => {
-    const good = { title: 'Toast', ingredients: ['bread'], steps: ['Toast it.'] }
-    expect(parseRecipes([good, null, { title: 'Broken' }])).toHaveLength(1)
-    expect(parseRecipes({})).toEqual([])
   })
 })
 

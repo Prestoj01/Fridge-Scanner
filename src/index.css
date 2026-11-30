@@ -399,10 +399,6 @@ a {
   background: var(--tomato);
 }
 
-.status-line--busy .status-line__dot {
-  animation: pulse 0.9s var(--ease-in-out) infinite alternate;
-}
-
 .status-line--good .status-line__dot {
   background: var(--color-good);
 }
@@ -439,11 +435,6 @@ a {
   color: var(--color-text-muted);
   font-size: var(--text-lg);
   line-height: 1.45;
-}
-
-.screen__source {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .screen__actions {
@@ -624,174 +615,6 @@ a {
 .error-state p {
   max-width: 24rem;
   color: var(--color-text-muted);
-}
-
-/* ───────────── Upload ───────────── */
-
-.dropzone {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 18rem;
-  padding: var(--space-6) var(--space-5);
-  border: 2px dashed var(--color-rule);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  text-align: center;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
-
-.dropzone > * {
-  pointer-events: none;
-}
-
-.dropzone:hover,
-.dropzone--over {
-  background: var(--sunshine);
-  color: var(--ink-on-color);
-}
-
-.dropzone--over {
-  transform: scale(1.01);
-}
-
-.dropzone__visual {
-  display: grid;
-  place-items: center;
-  margin-bottom: var(--space-2);
-}
-
-.dropzone__icon {
-  display: grid;
-  place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-  background: var(--tomato);
-  color: var(--ink-on-color);
-}
-
-.dropzone__title {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.dropzone__hint {
-  color: inherit;
-  font-size: var(--text-sm);
-  opacity: 0.75;
-}
-
-.photo-panel {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.photo-panel__count {
-  font-size: var(--text-xs);
-  font-stretch: 75%;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.photo-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
-  padding: 0;
-  list-style: none;
-}
-
-.photo-tile {
-  position: relative;
-}
-
-.photo-tile__frame {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-}
-
-.photo-tile img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  transition: filter var(--duration-slow) var(--ease-out);
-}
-
-.photo-tile__remove {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  display: grid;
-  place-items: center;
-  width: var(--control-sm);
-  height: var(--control-sm);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-bg);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.photo-tile__remove:disabled {
-  visibility: hidden;
-}
-
-.photo-tile--add {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  height: 100%;
-  min-height: 9rem;
-  border: 2px dashed var(--color-rule);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-size: var(--text-xs);
-  font-stretch: 75%;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.photo-tile--add:hover:not(:disabled) {
-  background: var(--sunshine);
-  color: var(--ink-on-color);
-}
-
-.photo-tile--add:disabled {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-
-.photo-panel--scanning .photo-tile img {
-  filter: grayscale(0.6) contrast(1.1);
-}
-
-.photo-panel--scanning .photo-tile__frame::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 6px;
-  background: var(--tomato);
-  box-shadow: 0 0 24px 6px rgb(255 79 31 / 55%);
-  animation: scan 1.4s var(--ease-in-out) infinite alternate;
 }
 
 /* ───────────── Review ───────────── */
@@ -1000,34 +823,6 @@ a {
   font-weight: 700;
 }
 
-.skeleton {
-  display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--rule);
-}
-
-.skeleton__line {
-  height: 0.875rem;
-  background: linear-gradient(
-    90deg,
-    var(--color-sunken) 0%,
-    var(--color-rule-soft) 50%,
-    var(--color-sunken) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
-
-.skeleton__line--title {
-  width: 70%;
-  height: 2rem;
-}
-
-.skeleton__line--short {
-  width: 40%;
-}
-
 /* ───────────── Entrances ───────────── */
 
 .screen > * {
@@ -1061,29 +856,6 @@ a {
   }
 }
 
-@keyframes pulse {
-  to {
-    transform: scale(1.6);
-    opacity: 0.5;
-  }
-}
-
-@keyframes scan {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(calc(var(--scan-distance, 220px)));
-  }
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1096,18 +868,6 @@ a {
   .spinner {
     border-right-color: currentcolor;
     opacity: 0.6;
-  }
-
-  .photo-panel--scanning .photo-tile__frame::after {
-    display: none;
-  }
-}
-
-/* ───────────── Wider screens ───────────── */
-
-@media (min-width: 40rem) {
-  .photo-grid {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -1451,35 +1211,6 @@ a {
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-}
-
-/* ───────────── Mixing bowl (recipe loading) ───────────── */
-
-.mixing-bowl {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  height: 15rem;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background:
-    radial-gradient(circle at 50% 70%, rgb(255 255 255 / 30%), transparent 60%), var(--sunshine);
-}
-
-.mixing-bowl__food {
-  position: absolute;
-  bottom: 4.5rem;
-  left: 50%;
-  margin-left: -32px;
-  z-index: 1;
-}
-
-.mixing-bowl__bowl {
-  position: relative;
-  z-index: 2;
-  width: 13rem;
-  margin-bottom: -0.5rem;
-  overflow: visible;
 }
 
 /* ───────────── Wide screens: a full magazine page ───────────── */
@@ -1949,12 +1680,6 @@ a {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-}
-
-/* ───────────── Something different ───────────── */
-
-.swap-button__spin {
-  animation: spin 0.8s linear infinite;
 }
 
 .recipe-card__body ul {
@@ -2433,45 +2158,10 @@ a {
   margin-left: 0;
 }
 
-/* Turnstile only shows itself when a visitor needs to solve a challenge. */
-.turnstile-slot {
-  position: fixed;
-  bottom: var(--space-3);
-  left: 50%;
-  z-index: 60;
-  transform: translateX(-50%);
-}
-
-/* Drag and paste only make sense with a mouse and keyboard. */
-.dropzone__hint--desktop {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dropzone__hint--desktop {
-    display: block;
-  }
-}
-
 /* Headings take focus when a new screen appears, for screen readers. They
    are not controls, so they do not need a focus ring. */
 h2[tabindex='-1']:focus {
   outline: none;
-}
-
-/* An inline action inside running text, styled like a link. */
-.link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--tomato);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
 }
 
 /* ───────────── Staples ───────────── */
@@ -2717,24 +2407,6 @@ h2[tabindex='-1']:focus {
   .print-sheet .recipe-card__print-credit {
     order: 99;
   }
-}
-
-/* A placeholder while an iPhone (HEIC) photo is converted. */
-.photo-tile--converting {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-2);
-  min-height: 9rem;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: var(--text-xs);
-  font-stretch: 75%;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 /* ───────────── Saved: search and filters ───────────── */

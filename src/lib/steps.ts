@@ -1,7 +1,7 @@
 import type { Step, StepId } from '../types'
 
 export const STEPS: readonly Step[] = [
-  { id: 'upload', label: 'Snap' },
+  { id: 'upload', label: 'Start' },
   { id: 'review', label: 'Check' },
   { id: 'recipes', label: 'Cook' },
 ]

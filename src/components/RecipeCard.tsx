@@ -42,9 +42,6 @@ interface RecipeCardProps {
   defaultOpen?: boolean
   /** Offers "Something different" when provided. */
   onSwap?: () => void
-  swapping?: boolean
-  /** Disables the swap button while another change is running. */
-  busy?: boolean
   /** Ingredients marked to use up first; the card says which ones it uses. */
   useSoon?: readonly string[]
 }
@@ -142,8 +139,6 @@ export function RecipeCard({
   index,
   defaultOpen = false,
   onSwap,
-  swapping = false,
-  busy = false,
   useSoon = [],
 }: RecipeCardProps) {
   const usesUp = useSoon.filter((name) =>
@@ -271,19 +266,9 @@ export function RecipeCard({
         <AddToPlan recipe={recipe} />
         <PrintButton card={cardRef} />
         {onSwap && (
-          <button
-            type="button"
-            className="button button--ghost share-button"
-            disabled={busy}
-            aria-busy={swapping}
-            onClick={onSwap}
-          >
-            <Icon
-              icon={RefreshCw}
-              size={16}
-              {...(swapping ? { className: 'swap-button__spin' } : {})}
-            />
-            {swapping ? 'Finding another…' : 'Something different'}
+          <button type="button" className="button button--ghost share-button" onClick={onSwap}>
+            <Icon icon={RefreshCw} size={16} />
+            Something different
           </button>
         )}
       </div>

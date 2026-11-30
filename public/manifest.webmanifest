@@ -1,7 +1,7 @@
 {
   "name": "Fridge Scanner",
   "short_name": "Fridge Scanner",
-  "description": "Snap a photo of your fridge or pantry and get healthy recipes you can cook right now.",
+  "description": "List what is in your fridge or pantry and get healthy recipes you can cook right now.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

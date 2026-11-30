@@ -70,14 +70,9 @@ function Kitchen() {
 
   const calm = useReducedMotion() ?? false
   const status = statusState({
-    aiEnabled: flow.aiEnabled,
     step: flow.step,
-    photoCount: flow.photos.length,
     ingredientCount: flow.ingredients.length,
     recipeCount: flow.recipes.length,
-    detectedCount: flow.detectedCount,
-    detection: flow.detection,
-    generation: flow.generation,
   })
   const caption = useRotatingLine(status.lines)
 
@@ -164,16 +159,9 @@ function Kitchen() {
                       <>
                         {flow.step === 'upload' && (
                           <UploadScreen
-                            aiEnabled={flow.aiEnabled}
-                            photos={flow.photos}
-                            detection={flow.detection}
-                            onAddPhotos={(files) => void flow.addPhotos(files)}
                             onCookLeftover={(item) => {
                               flow.cookWithLeftover(leftoverIngredients(item))
                             }}
-                            converting={flow.converting}
-                            onRemovePhoto={flow.removePhoto}
-                            onDetect={() => void flow.detect()}
                             onEnterManually={flow.enterManually}
                             savedNames={flow.ingredients.map((item) => item.name)}
                             onClearSaved={flow.clearIngredients}
@@ -182,7 +170,6 @@ function Kitchen() {
                         {flow.step === 'review' && (
                           <ReviewScreen
                             ingredients={flow.ingredients}
-                            detectedCount={flow.detectedCount}
                             preferences={flow.preferences}
                             onAddIngredient={flow.addIngredient}
                             onRemoveIngredient={flow.removeIngredient}
@@ -193,26 +180,20 @@ function Kitchen() {
                             onPreferencesChange={flow.setPreferences}
                             staples={flow.staples}
                             onStaplesChange={flow.setStaples}
-                            onFindRecipes={() => void flow.findRecipes()}
+                            onFindRecipes={flow.findRecipes}
                           />
                         )}
                         {flow.step === 'recipes' && (
                           <RecipesScreen
                             recipes={flow.recipes}
-                            ingredientNames={flow.ingredients.map((item) => item.name)}
                             useSoon={flow.ingredients
                               .filter((item) => item.useSoon === true)
                               .map((item) => item.name)}
-                            generation={flow.generation}
-                            onRetry={() => void flow.findRecipes()}
-                            onUseLibrary={flow.showLibraryRecipes}
                             onBack={flow.goBack}
                             onReset={flow.reset}
-                            refining={flow.refining}
                             refineNote={flow.refineNote}
-                            fallbackNote={flow.fallbackNote}
-                            onSwap={(id) => void flow.swapRecipe(id)}
-                            onMore={() => void flow.moreRecipes()}
+                            onSwap={flow.swapRecipe}
+                            onMore={flow.moreRecipes}
                           />
                         )}
                       </>

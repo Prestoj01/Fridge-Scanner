@@ -5,18 +5,10 @@ export interface Step {
   label: string
 }
 
-export interface Photo {
-  id: string
-  name: string
-  file: File
-  /** Object URL for local preview. Revoked when the photo is removed. */
-  url: string
-}
-
 export interface Ingredient {
   id: string
   name: string
-  /** Whether the ingredient came from photo detection or was typed in. */
+  /** 'detected' marks items from the old photo scanner, still in some saved lists. */
   source: 'detected' | 'manual'
   /** Marked to use up first, for example because it expires soon. */
   useSoon?: boolean
@@ -74,7 +66,7 @@ export interface Nutrition {
   fat: number
 }
 
-/** Recipe content, as produced by the API or the built-in library. */
+/** Recipe content, as stored in the built-in library, saved lists, and share links. */
 export interface RecipeContent {
   title: string
   summary: string
@@ -94,9 +86,6 @@ export interface RecipeContent {
 
 export interface Recipe extends RecipeContent {
   id: string
+  /** 'ai' marks recipes from the old AI service, still in some saved lists. */
   source: 'ai' | 'library'
 }
-
-/** Status of an async action such as detection or recipe generation. */
-export type AsyncState =
-  { status: 'idle' } | { status: 'loading' } | { status: 'error'; message: string }

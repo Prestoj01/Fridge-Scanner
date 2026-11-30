@@ -1,19 +1,15 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import App from './App'
 import { recipeFromHash, recipeHash } from './lib/shareLink'
 
-// Offline mode: no backend URL configured.
-vi.mock('./lib/config', () => ({ API_URL: '' }))
-
-it('leads with typing ingredients when photo scanning is off', async () => {
+it('leads with typing ingredients, with no photo upload', async () => {
   render(<App />)
 
   expect(
     await screen.findByRole('heading', { name: 'Turn what you have into a healthy meal' }),
   ).toBeInTheDocument()
-  expect(screen.getByText(/Photo scanning is not connected/)).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Add photos' })).not.toBeInTheDocument()
 })
 
@@ -34,7 +30,6 @@ it('finds built-in recipes from typed ingredients', async () => {
   expect(
     await screen.findByRole('heading', { name: 'Spinach and tomato omelette' }),
   ).toBeInTheDocument()
-  expect(screen.getByText(/From the built-in library/)).toBeInTheDocument()
   expect(screen.getAllByText('You have everything').length).toBeGreaterThan(0)
 })
 
