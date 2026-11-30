@@ -6,8 +6,10 @@ import { Icon } from '../components/Icon'
 import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
 import { Notice } from '../components/Notice'
+import { LeftoversPanel } from '../components/LeftoversPanel'
 import { ResumeCard } from '../components/ResumeCard'
 import { pastedImages } from '../lib/clipboard'
+import type { Leftover } from '../lib/leftovers'
 import type { AsyncState, Photo } from '../types'
 import { API_LIMITS } from '../types/api'
 
@@ -24,12 +26,18 @@ interface UploadScreenProps {
   /** Ingredient names remembered from the last visit. */
   savedNames: readonly string[]
   onClearSaved: () => void
+  onCookLeftover?: (item: Leftover) => void
 }
 
-function Resume({ savedNames, onEnterManually, onClearSaved }: UploadScreenProps) {
-  return savedNames.length > 0 ? (
-    <ResumeCard names={savedNames} onContinue={onEnterManually} onClear={onClearSaved} />
-  ) : null
+function Resume({ savedNames, onEnterManually, onClearSaved, onCookLeftover }: UploadScreenProps) {
+  return (
+    <>
+      {savedNames.length > 0 && (
+        <ResumeCard names={savedNames} onContinue={onEnterManually} onClear={onClearSaved} />
+      )}
+      {onCookLeftover && <LeftoversPanel onCook={onCookLeftover} />}
+    </>
+  )
 }
 
 export default function UploadScreen(props: UploadScreenProps) {

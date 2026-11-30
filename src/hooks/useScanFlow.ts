@@ -40,6 +40,8 @@ export interface ScanFlow {
   enterManually: () => void
   addIngredient: (name: string) => void
   removeIngredient: (id: string) => void
+  /** Adds a leftover's ingredients, marked to use soon. */
+  cookWithLeftover: (names: readonly string[]) => void
   /** Marks or unmarks an ingredient to use up first. */
   toggleUseSoon: (id: string) => void
   setPreferences: (preferences: Preferences) => void
@@ -240,6 +242,17 @@ export function useScanFlow(): ScanFlow {
     )
   }
 
+  /** Adds names to the list marked to use soon, for leftovers, then opens the list. */
+  const cookWithLeftover = (names: readonly string[]) => {
+    const wanted = new Set(names.map((name) => name.trim().toLowerCase()))
+    setIngredients((current) =>
+      addIngredients(current, names, 'manual').map((item) =>
+        wanted.has(item.name) ? { ...item, useSoon: true } : item,
+      ),
+    )
+    if (step === 'upload') enterManually()
+  }
+
   const removeIngredient = (id: string) => {
     setIngredients((current) => current.filter((item) => item.id !== id))
   }
@@ -404,6 +417,7 @@ export function useScanFlow(): ScanFlow {
     addIngredient,
     removeIngredient,
     toggleUseSoon,
+    cookWithLeftover,
     setPreferences,
     staples,
     setStaples,

@@ -282,3 +282,43 @@ it('puts recipes that use up marked ingredients first and says so', async () => 
   if (!first) throw new Error('No recipes')
   expect(within(first).getByText('Uses up banana')).toBeInTheDocument()
 })
+
+it('saves leftovers after cooking and builds new recipes around them', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Type your ingredients' }))
+  await user.type(await screen.findByLabelText('Ingredient name'), 'eggs, spinach, tomato{Enter}')
+  await user.click(screen.getByRole('button', { name: 'Find recipes' }))
+  const heading = await screen.findByRole('heading', { name: 'Spinach and tomato omelette' })
+  const card = heading.closest('article')
+  if (!card) throw new Error('Recipe card not found')
+  await user.click(within(card).getByRole('button', { name: /Start cooking/ }))
+
+  const dialog = await screen.findByRole('dialog')
+  // Skip to the finish page.
+  for (;;) {
+    const finish = within(dialog).queryByRole('button', { name: /Finish/ })
+    if (finish) {
+      await user.click(finish)
+      break
+    }
+    await user.click(within(dialog).getByRole('button', { name: /Let’s cook|Next step/ }))
+  }
+  await user.click(within(dialog).getByRole('button', { name: 'Save leftovers' }))
+  expect(within(dialog).getByText(/Leftovers saved/)).toBeInTheDocument()
+  await user.click(within(dialog).getByRole('button', { name: 'Close cooking mode' }))
+
+  await user.click(screen.getByRole('button', { name: /Ingredients/ }))
+  const panel = await screen.findByRole('region', { name: 'Leftovers in your fridge' })
+  expect(within(panel).getByText('Good for 3 more days')).toBeInTheDocument()
+  await user.click(within(panel).getByRole('button', { name: 'Remake it' }))
+
+  expect(
+    screen.getByRole('button', { name: 'Use soon: leftover spinach and tomato omelette' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Use soon: spinach' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})

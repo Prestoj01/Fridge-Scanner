@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useStepTimers } from '../hooks/useStepTimers'
 import { useReadAloud } from '../hooks/useReadAloud'
+import { setLeftovers, useLeftovers } from '../hooks/useLeftovers'
 import { useJournal } from '../lib/journalContext'
+import { addLeftover } from '../lib/leftovers'
 import { currentStreak, type Badge } from '../lib/streaks'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { recipeFoods } from '../lib/recipeFoods'
@@ -46,6 +48,8 @@ export function CookingMode({ recipe, onClose }: CookingModeProps) {
   // Badges this meal earned, once it is logged; null until then.
   const [earned, setEarned] = useState<Badge[] | null>(null)
   const streak = currentStreak(journal)
+  const leftovers = useLeftovers()
+  const [savedLeftovers, setSavedLeftovers] = useState(false)
 
   const go = (delta: number) => {
     setDirection(delta)
@@ -288,6 +292,23 @@ export function CookingMode({ recipe, onClose }: CookingModeProps) {
                       </p>
                     ))}
                   </div>
+                )}
+                {savedLeftovers ? (
+                  <p className="cooking__sub" role="status">
+                    Leftovers saved. They keep for 4 days, and Fridge Scanner will suggest ways to
+                    use them.
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className="button button--ghost cooking__leftovers"
+                    onClick={() => {
+                      setLeftovers(addLeftover(leftovers, recipe))
+                      setSavedLeftovers(true)
+                    }}
+                  >
+                    Save leftovers
+                  </button>
                 )}
                 <div className="cooking__rate">
                   <p className="kicker">How was it?</p>

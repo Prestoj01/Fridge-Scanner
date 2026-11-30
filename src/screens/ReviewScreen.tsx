@@ -4,11 +4,13 @@ import { useEffect, useState, type SyntheticEvent } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
 import { PreferencesPanel } from '../components/PreferencesPanel'
+import { LeftoversPanel } from '../components/LeftoversPanel'
 import { StaplesPicker } from '../components/StaplesPicker'
 import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
 import { Food } from '../components/food/Food'
 import { foodKind } from '../lib/foodKind'
+import type { Leftover } from '../lib/leftovers'
 import type { Staple } from '../lib/staples'
 import type { Ingredient, Preferences } from '../types'
 
@@ -20,6 +22,7 @@ interface ReviewScreenProps {
   onAddIngredient: (name: string) => void
   onRemoveIngredient: (id: string) => void
   onToggleUseSoon: (id: string) => void
+  onCookLeftover: (item: Leftover) => void
   onPreferencesChange: (preferences: Preferences) => void
   staples: readonly Staple[]
   onStaplesChange: (staples: Staple[]) => void
@@ -53,6 +56,7 @@ export default function ReviewScreen({
   onAddIngredient,
   onRemoveIngredient,
   onToggleUseSoon,
+  onCookLeftover,
   onPreferencesChange,
   staples,
   onStaplesChange,
@@ -176,6 +180,8 @@ export default function ReviewScreen({
           </AnimatePresence>
         </ul>
       )}
+
+      <LeftoversPanel onCook={onCookLeftover} />
 
       <StaplesPicker staples={staples} onChange={onStaplesChange} />
 

@@ -19,6 +19,7 @@ import ReviewScreen from './screens/ReviewScreen'
 import UploadScreen from './screens/UploadScreen'
 import { useScanFlow } from './hooks/useScanFlow'
 import { preloadViews, SavedScreen, SharedScreen, ShoppingScreen } from './lib/lazyViews'
+import { leftoverIngredients } from './lib/leftovers'
 import { statusState } from './lib/status'
 
 const loadMotionFeatures = () => import('./lib/motionFeatures').then((module) => module.default)
@@ -151,6 +152,9 @@ function Kitchen() {
                             photos={flow.photos}
                             detection={flow.detection}
                             onAddPhotos={(files) => void flow.addPhotos(files)}
+                            onCookLeftover={(item) => {
+                              flow.cookWithLeftover(leftoverIngredients(item))
+                            }}
                             converting={flow.converting}
                             onRemovePhoto={flow.removePhoto}
                             onDetect={() => void flow.detect()}
@@ -167,6 +171,9 @@ function Kitchen() {
                             onAddIngredient={flow.addIngredient}
                             onRemoveIngredient={flow.removeIngredient}
                             onToggleUseSoon={flow.toggleUseSoon}
+                            onCookLeftover={(item) => {
+                              flow.cookWithLeftover(leftoverIngredients(item))
+                            }}
                             onPreferencesChange={flow.setPreferences}
                             staples={flow.staples}
                             onStaplesChange={flow.setStaples}
