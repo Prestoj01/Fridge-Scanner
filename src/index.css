@@ -1647,13 +1647,17 @@ a {
   color: var(--color-accent);
 }
 
-@media (max-width: 25rem) {
+/* Phones: drop the date so the issue line and the links fit on one row. */
+@media (max-width: 40rem) {
   .masthead__date {
     display: none;
   }
 
-  .masthead__link {
-    margin-left: auto;
+  .masthead__top > span:first-child {
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
