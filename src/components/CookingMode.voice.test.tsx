@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { AppProviders } from '../test/providers'
 import type { Recipe } from '../types'
 import { CookingMode } from './CookingMode'
 
@@ -49,7 +50,11 @@ afterEach(() => {
 
 it('reads each page aloud once switched on, and remembers the choice', async () => {
   const user = userEvent.setup()
-  const { unmount } = render(<CookingMode recipe={recipe} onClose={() => undefined} />)
+  const { unmount } = render(
+    <AppProviders>
+      <CookingMode recipe={recipe} onClose={() => undefined} />
+    </AppProviders>,
+  )
 
   expect(spoken).toEqual([])
   const toggle = screen.getByRole('button', { name: 'Read steps aloud' })
@@ -62,7 +67,11 @@ it('reads each page aloud once switched on, and remembers the choice', async () 
   unmount()
 
   // Next time, it starts on.
-  render(<CookingMode recipe={recipe} onClose={() => undefined} />)
+  render(
+    <AppProviders>
+      <CookingMode recipe={recipe} onClose={() => undefined} />
+    </AppProviders>,
+  )
   expect(screen.getByRole('button', { name: 'Read steps aloud' })).toHaveAttribute(
     'aria-pressed',
     'true',

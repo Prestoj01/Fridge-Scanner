@@ -1,10 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
+import { AppProviders } from '../test/providers'
 import type { Recipe } from '../types'
 import { RecipeCard } from './RecipeCard'
-import { SavedProvider } from './SavedProvider'
-import { ShoppingProvider } from './ShoppingProvider'
 
 const recipe: Recipe = {
   id: 'r1',
@@ -24,11 +23,9 @@ it('switches every amount and oven temperature between US and metric', async () 
   localStorage.setItem('fridge-scanner:units', JSON.stringify('us'))
   const user = userEvent.setup()
   render(
-    <SavedProvider>
-      <ShoppingProvider>
-        <RecipeCard recipe={recipe} index={0} defaultOpen />
-      </ShoppingProvider>
-    </SavedProvider>,
+    <AppProviders>
+      <RecipeCard recipe={recipe} index={0} defaultOpen />
+    </AppProviders>,
   )
 
   expect(screen.getByText('2 cups chopped vegetables')).toBeInTheDocument()

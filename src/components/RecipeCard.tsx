@@ -4,6 +4,7 @@ import {
   Clock,
   Flame,
   Hourglass,
+  Star,
   Leaf,
   RefreshCw,
   ShoppingBasket,
@@ -13,6 +14,8 @@ import { m, useReducedMotion, useScroll, useTransform, type MotionValue } from '
 import { Suspense, useRef, useState } from 'react'
 import type { FoodKind } from '../lib/foodKind'
 import { CookingMode } from '../lib/lazyViews'
+import { timesCooked } from '../lib/journal'
+import { useJournal } from '../lib/journalContext'
 import { matchesTerm } from '../lib/recipeLibrary'
 import { recipeFoods } from '../lib/recipeFoods'
 import { substitutesFor } from '../lib/substitutions'
@@ -25,6 +28,7 @@ import { Icon } from './Icon'
 import { NutritionBar } from './NutritionBar'
 import { PrintButton } from './PrintButton'
 import { SaveButton } from './SaveButton'
+import { StarRating } from './StarRating'
 import { UnitToggle } from './UnitToggle'
 import { ShareButton } from './ShareButton'
 import { ShareImageButton } from './ShareImageButton'
@@ -149,6 +153,9 @@ export function RecipeCard({
   )
   const calm = useReducedMotion() ?? false
   const units = useUnits()
+  const { journal, noteFor, setNote } = useJournal()
+  const note = noteFor(recipe)
+  const cookedCount = timesCooked(journal, recipe)
   const [cooking, setCooking] = useState(false)
   const ready = recipe.missingIngredients.length === 0
   const color = SPREAD_COLORS[index % SPREAD_COLORS.length] ?? 'tomato'
@@ -191,6 +198,12 @@ export function RecipeCard({
           <span>
             <Icon icon={Flame} size={16} />
             {recipe.nutrition.calories} kcal
+          </span>
+        )}
+        {note.rating !== null && (
+          <span className="recipe-card__rated">
+            <Icon icon={Star} size={16} />
+            {note.rating}/5
           </span>
         )}
       </p>
@@ -298,6 +311,34 @@ export function RecipeCard({
               <li key={i}>{convertStep(line, units)}</li>
             ))}
           </ol>
+          <div className="recipe-notes">
+            <div className="recipe-notes__head">
+              <h4>Your notes</h4>
+              {cookedCount > 0 && (
+                <span className="recipe-notes__count kicker">
+                  Cooked {cookedCount} {cookedCount === 1 ? 'time' : 'times'}
+                </span>
+              )}
+            </div>
+            <StarRating
+              label={`Rate ${recipe.title}`}
+              value={note.rating}
+              onChange={(rating) => {
+                setNote(recipe, { rating })
+              }}
+            />
+            <textarea
+              className="recipe-notes__text"
+              value={note.note}
+              rows={2}
+              maxLength={500}
+              placeholder="Less salt next time, add chili…"
+              aria-label={`Notes for ${recipe.title}`}
+              onChange={(event) => {
+                setNote(recipe, { note: event.target.value })
+              }}
+            />
+          </div>
         </div>
       </details>
     </article>

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useStepTimers } from '../hooks/useStepTimers'
 import { useReadAloud } from '../hooks/useReadAloud'
+import { useJournal } from '../lib/journalContext'
+import { currentStreak, type Badge } from '../lib/streaks'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { recipeFoods } from '../lib/recipeFoods'
 import { findTimer, formatClock } from '../lib/timers'
@@ -12,6 +14,7 @@ import { useUnits } from '../hooks/useUnits'
 import type { Recipe } from '../types'
 import { Food } from './food/Food'
 import { Icon } from './Icon'
+import { StarRating } from './StarRating'
 import { StepTimer } from './StepTimer'
 
 export interface CookingModeProps {
@@ -39,6 +42,10 @@ export function CookingMode({ recipe, onClose }: CookingModeProps) {
 
   useWakeLock()
   const timers = useStepTimers()
+  const { journal, cook, noteFor, setNote } = useJournal()
+  // Badges this meal earned, once it is logged; null until then.
+  const [earned, setEarned] = useState<Badge[] | null>(null)
+  const streak = currentStreak(journal)
 
   const go = (delta: number) => {
     setDirection(delta)
@@ -254,7 +261,44 @@ export function CookingMode({ recipe, onClose }: CookingModeProps) {
                 <h3 className="cooking__lead">
                   Dinner is <em>served.</em>
                 </h3>
-                <p className="cooking__sub">Enjoy every bite.</p>
+                {earned === null ? (
+                  <>
+                    <p className="cooking__sub">Enjoy every bite.</p>
+                    <button
+                      type="button"
+                      className="button cooking__log"
+                      onClick={() => {
+                        setEarned(cook(recipe))
+                      }}
+                    >
+                      I made it
+                    </button>
+                  </>
+                ) : (
+                  <div className="cooking__logged" role="status">
+                    <p className="cooking__sub">
+                      Logged.{' '}
+                      {streak > 1
+                        ? `That’s ${String(streak)} days in a row.`
+                        : 'Your journal has it.'}
+                    </p>
+                    {earned.map((badge) => (
+                      <p key={badge.id} className="cooking__badge">
+                        Badge earned: <strong>{badge.title}</strong>
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <div className="cooking__rate">
+                  <p className="kicker">How was it?</p>
+                  <StarRating
+                    label={`Rate ${recipe.title}`}
+                    value={noteFor(recipe).rating}
+                    onChange={(rating) => {
+                      setNote(recipe, { rating })
+                    }}
+                  />
+                </div>
               </div>
             )}
           </m.div>

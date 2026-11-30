@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
-import { SavedProvider } from '../components/SavedProvider'
-import { ShoppingProvider } from '../components/ShoppingProvider'
+import { AppProviders } from '../test/providers'
 import type { Recipe } from '../types'
 import SavedScreen from './SavedScreen'
 
@@ -30,11 +29,9 @@ it('searches and filters saved recipes', async () => {
   )
   const user = userEvent.setup()
   render(
-    <SavedProvider>
-      <ShoppingProvider>
-        <SavedScreen onClose={() => undefined} />
-      </ShoppingProvider>
-    </SavedProvider>,
+    <AppProviders>
+      <SavedScreen onClose={() => undefined} />
+    </AppProviders>,
   )
 
   await user.type(screen.getByRole('searchbox', { name: 'Search saved recipes' }), 'soup')

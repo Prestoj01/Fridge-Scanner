@@ -55,6 +55,16 @@ describe('filterSaved', () => {
     ])
   })
 
+  it('sorts by your rating, unrated last', () => {
+    const ratings: Record<string, number> = { 'Avocado toast': 5, 'Lentil soup': 3 }
+    const sorted = filterSaved(
+      saved,
+      { ...NO_FILTER, sort: 'rated' },
+      (item) => ratings[item.title] ?? null,
+    )
+    expect(titles(sorted)).toEqual(['Avocado toast', 'Lentil soup', 'Chicken stir-fry'])
+  })
+
   it('sorts by time or calories', () => {
     expect(titles(filterSaved(saved, { ...NO_FILTER, sort: 'quickest' }))[0]).toBe('Avocado toast')
     expect(titles(filterSaved(saved, { ...NO_FILTER, sort: 'lightest' }))[0]).toBe('Lentil soup')

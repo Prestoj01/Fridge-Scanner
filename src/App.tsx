@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { Footer } from './components/Footer'
 import { Icon } from './components/Icon'
 import { Header } from './components/Header'
+import { JournalProvider } from './components/JournalProvider'
 import { PageWipe } from './components/PageWipe'
 import { SavedProvider } from './components/SavedProvider'
 import { ShoppingProvider } from './components/ShoppingProvider'
@@ -28,7 +29,9 @@ export default function App() {
     <LazyMotion features={loadMotionFeatures} strict>
       <SavedProvider>
         <ShoppingProvider>
-          <Kitchen />
+          <JournalProvider>
+            <Kitchen />
+          </JournalProvider>
         </ShoppingProvider>
       </SavedProvider>
     </LazyMotion>

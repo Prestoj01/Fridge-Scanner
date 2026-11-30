@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon'
 import { RecipeCard } from '../components/RecipeCard'
 import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
+import { useJournal } from '../lib/journalContext'
 import { useSaved } from '../lib/savedContext'
 import {
   filterSaved,
@@ -34,6 +35,7 @@ const SORT_OPTIONS: readonly { value: SavedSort; label: string }[] = [
   { value: 'newest', label: 'Newest' },
   { value: 'quickest', label: 'Quickest' },
   { value: 'lightest', label: 'Fewest calories' },
+  { value: 'rated', label: 'Top rated' },
 ]
 
 interface SavedScreenProps {
@@ -44,7 +46,8 @@ export default function SavedScreen({ onClose }: SavedScreenProps) {
   const headingRef = useScreenFocus<HTMLHeadingElement>()
   const { saved } = useSaved()
   const [filter, setFilter] = useState<SavedFilter>(NO_FILTER)
-  const shown = filterSaved(saved, filter)
+  const { noteFor } = useJournal()
+  const shown = filterSaved(saved, filter, (recipe) => noteFor(recipe).rating)
   const update = (patch: Partial<SavedFilter>) => {
     setFilter((current) => ({ ...current, ...patch }))
   }
