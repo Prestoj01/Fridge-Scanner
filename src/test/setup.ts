@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
 import { afterEach, vi } from 'vitest'
 import { resetLeftovers } from '../hooks/useLeftovers'
+import { resetPlan } from '../hooks/usePlan'
 import { resetUnits } from '../hooks/useUnits'
 
 // Animations add nothing to behavior tests and delay exits.
@@ -15,6 +16,7 @@ afterEach(() => {
   if (typeof sessionStorage !== 'undefined') sessionStorage.clear()
   resetUnits()
   resetLeftovers()
+  resetPlan()
   if (typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname)
 })
 

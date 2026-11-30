@@ -1,11 +1,12 @@
 import { isRecipeHash } from '../lib/shareLink'
 import { useEffect, useState } from 'react'
 
-export type View = 'flow' | 'saved' | 'list' | 'shared'
+export type View = 'flow' | 'saved' | 'list' | 'plan' | 'shared'
 
 function viewFromHash(hash: string): View {
   if (hash === '#saved') return 'saved'
   if (hash === '#list') return 'list'
+  if (hash === '#plan') return 'plan'
   if (isRecipeHash(hash)) return 'shared'
   return 'flow'
 }

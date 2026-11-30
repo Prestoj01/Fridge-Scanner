@@ -78,5 +78,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Whole-app tests take about half a second alone, but can run far slower
+    // when every file runs in parallel on a busy CI machine.
+    testTimeout: 15_000,
   },
 })

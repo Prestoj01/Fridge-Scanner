@@ -1,3 +1,4 @@
+import { usePlan } from '../hooks/usePlan'
 import { useJournal } from '../lib/journalContext'
 import { useSaved } from '../lib/savedContext'
 import { currentStreak } from '../lib/streaks'
@@ -18,6 +19,7 @@ export function Header() {
   // The issue number counts meals cooked, like a magazine that grows with you.
   const issue = String(journal.cooked.length + 1).padStart(2, '0')
   const streak = currentStreak(journal)
+  const planned = usePlan().length
   return (
     <header className="masthead">
       <div className="container">
@@ -29,6 +31,10 @@ export function Header() {
           <a href="#saved" className="masthead__link">
             Saved
             {saved.length > 0 && <span className="masthead__count tabular">{saved.length}</span>}
+          </a>
+          <a href="#plan" className="masthead__link">
+            Plan
+            {planned > 0 && <span className="masthead__count tabular">{planned}</span>}
           </a>
           <a href="#list" className="masthead__link">
             List

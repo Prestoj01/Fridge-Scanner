@@ -322,3 +322,33 @@ it('saves leftovers after cooking and builds new recipes around them', async () 
     'true',
   )
 })
+
+it('plans recipes for the week and shops for all of them at once', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Type your ingredients' }))
+  await user.type(await screen.findByLabelText('Ingredient name'), 'chicken, broccoli{Enter}')
+  await user.click(screen.getByRole('button', { name: 'Find recipes' }))
+  await screen.findByRole('heading', { name: 'Chicken and broccoli stir-fry' })
+
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Add Chicken and broccoli stir-fry to plan' }),
+    'Tomorrow',
+  )
+  expect(screen.getByText('Planned: Tomorrow')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('link', { name: /Plan/ }))
+  const tomorrow = await screen.findByRole('listitem', { name: 'Tomorrow' })
+  expect(within(tomorrow).getByText('Chicken and broccoli stir-fry')).toBeInTheDocument()
+
+  await user.selectOptions(
+    within(tomorrow).getByRole('combobox', { name: /Move Chicken and broccoli stir-fry/ }),
+    'Today',
+  )
+  const today = screen.getByRole('listitem', { name: 'Today' })
+  expect(within(today).getByText('Chicken and broccoli stir-fry')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Add all to shopping list' }))
+  expect(screen.getByRole('link', { name: 'On your shopping list' })).toBeInTheDocument()
+})

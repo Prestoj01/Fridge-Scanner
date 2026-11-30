@@ -18,7 +18,13 @@ import RecipesScreen from './screens/RecipesScreen'
 import ReviewScreen from './screens/ReviewScreen'
 import UploadScreen from './screens/UploadScreen'
 import { useScanFlow } from './hooks/useScanFlow'
-import { preloadViews, SavedScreen, SharedScreen, ShoppingScreen } from './lib/lazyViews'
+import {
+  PlanScreen,
+  preloadViews,
+  SavedScreen,
+  SharedScreen,
+  ShoppingScreen,
+} from './lib/lazyViews'
 import { leftoverIngredients } from './lib/leftovers'
 import { statusState } from './lib/status'
 
@@ -98,6 +104,16 @@ function Kitchen() {
                 <Suspense fallback={null}>
                   <SharedScreen
                     hash={hash}
+                    onClose={() => {
+                      open('flow')
+                    }}
+                  />
+                </Suspense>
+              </ErrorBoundary>
+            ) : view === 'plan' ? (
+              <ErrorBoundary>
+                <Suspense fallback={null}>
+                  <PlanScreen
                     onClose={() => {
                       open('flow')
                     }}

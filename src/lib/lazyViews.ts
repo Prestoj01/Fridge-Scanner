@@ -13,12 +13,13 @@ function preloadable<P extends object>(load: () => Promise<{ default: (props: P)
 export const SavedScreen = preloadable(() => import('../screens/SavedScreen'))
 export const SharedScreen = preloadable(() => import('../screens/SharedScreen'))
 export const ShoppingScreen = preloadable(() => import('../screens/ShoppingScreen'))
+export const PlanScreen = preloadable(() => import('../screens/PlanScreen'))
 export const CookingMode = preloadable<CookingModeProps>(() =>
   import('../components/CookingMode').then((module) => ({ default: module.CookingMode })),
 )
 
 export function preloadViews(): void {
-  for (const view of [SavedScreen, SharedScreen, ShoppingScreen, CookingMode]) {
+  for (const view of [SavedScreen, SharedScreen, ShoppingScreen, PlanScreen, CookingMode]) {
     void view.preload().catch(() => undefined)
   }
 }

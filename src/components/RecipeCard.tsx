@@ -23,6 +23,7 @@ import { convertLine, convertStep } from '../lib/units'
 import { useUnits } from '../hooks/useUnits'
 import type { Recipe } from '../types'
 import { AddToListButton } from './AddToListButton'
+import { AddToPlan } from './AddToPlan'
 import { Food } from './food/Food'
 import { Icon } from './Icon'
 import { NutritionBar } from './NutritionBar'
@@ -267,6 +268,7 @@ export function RecipeCard({
       <div className="recipe-card__share">
         <ShareButton recipe={recipe} />
         <ShareImageButton recipe={recipe} index={index} />
+        <AddToPlan recipe={recipe} />
         <PrintButton card={cardRef} />
         {onSwap && (
           <button
