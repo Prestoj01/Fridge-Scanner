@@ -138,3 +138,8 @@ dist
 # Cloudflare Worker local state and secrets
 .dev.vars
 .wrangler/
+
+# Playwright output
+test-results/
+playwright-report/
+blob-report/

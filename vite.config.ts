@@ -81,5 +81,7 @@ export default defineConfig({
     // Whole-app tests take about half a second alone, but can run far slower
     // when every file runs in parallel on a busy CI machine.
     testTimeout: 15_000,
+    // Playwright runs the end-to-end tests in e2e/.
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
   },
 })

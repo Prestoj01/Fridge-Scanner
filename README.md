@@ -74,7 +74,7 @@ Everything runs on free tiers: GitHub Pages, Cloudflare Workers, and the Gemini 
 - [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0) to convert iPhone photos, loaded only when needed
 - [Cloudflare Workers](https://developers.cloudflare.com/workers/) for the API, with no runtime dependencies
 - [Gemini API](https://aistudio.google.com/) for image understanding and recipe generation
-- [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/), ESLint, Prettier
+- [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) for unit and component tests, [Playwright](https://playwright.dev/) for end-to-end tests on mobile and desktop, [axe](https://github.com/dequelabs/axe-core) for accessibility, ESLint, Prettier
 - GitHub Actions for CI and deployment to GitHub Pages
 
 ## Local setup
@@ -152,17 +152,18 @@ Set both or neither. With only the secret, every AI request is refused. `<worker
 
 ## Scripts
 
-| Command                 | What it does                                |
-| ----------------------- | ------------------------------------------- |
-| `npm run dev`           | Start the web app                           |
-| `npm run worker:dev`    | Start the API locally on port 8787          |
-| `npm run build`         | Type-check and build the web app to `dist/` |
-| `npm run preview`       | Serve the production build locally          |
-| `npm test`              | Run all tests once                          |
-| `npm run lint`          | Lint with ESLint                            |
-| `npm run format`        | Format with Prettier                        |
-| `npm run check`         | Lint, format check, test, and build         |
-| `npm run worker:deploy` | Deploy the API to Cloudflare                |
+| Command                 | What it does                                     |
+| ----------------------- | ------------------------------------------------ |
+| `npm run dev`           | Start the web app                                |
+| `npm run worker:dev`    | Start the API locally on port 8787               |
+| `npm run build`         | Type-check and build the web app to `dist/`      |
+| `npm run preview`       | Serve the production build locally               |
+| `npm test`              | Run all tests once                               |
+| `npm run lint`          | Lint with ESLint                                 |
+| `npm run format`        | Format with Prettier                             |
+| `npm run check`         | Lint, format check, test, and build              |
+| `npm run worker:deploy` | Deploy the API to Cloudflare                     |
+| `npm run e2e`           | End-to-end tests in a real browser (build first) |
 
 ## Project structure
 
