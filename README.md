@@ -135,6 +135,10 @@ If you fork this project, change `ALLOWED_ORIGINS` in [worker/wrangler.toml](wor
 3. Optional: add a `VITE_TURNSTILE_SITE_KEY` variable to turn on the bot check (see below).
 4. Push to `main`. The workflow in [.github/workflows/deploy.yml](.github/workflows/deploy.yml) lints, tests, builds, and deploys.
 
+### Visual tests
+
+CI compares screenshots of the main screens (light and dark) against baselines in `e2e/__screenshots__`. They are made on Linux, because fonts render differently on each system, so they are skipped on other machines. CI creates any baseline that is missing and commits it. After an intended design change, run the **CI and deploy** workflow from the Actions tab with **Replace the visual baselines** ticked.
+
 ### 3. Bot protection (optional)
 
 [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) is free and stops scripts from spending your Gemini quota. Most visitors never see a challenge.
