@@ -3,6 +3,7 @@ import { m } from 'motion/react'
 import { useState } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
+import { JournalSummary } from '../components/JournalSummary'
 import { RecipeCard } from '../components/RecipeCard'
 import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
@@ -67,6 +68,7 @@ export default function SavedScreen({ onClose }: SavedScreenProps) {
           </p>
         )}
       </header>
+      <JournalSummary />
       {saved.length === 0 ? (
         <EmptyState
           food="egg"

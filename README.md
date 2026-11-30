@@ -20,6 +20,7 @@ Snap a photo of your fridge or pantry and get healthy recipes, with steps, from 
 
 - **Saved recipes.** Heart any recipe to keep it on the Saved page, then search it and filter by time or health goal, or sort by speed, calories, or your rating.
 - **Ratings and notes.** Tap "I made it" when you finish cooking, rate recipes out of five, and keep notes on each one ("less salt next time"). Cards show your rating and how often you have cooked them.
+- **Streaks and badges.** The Saved page has a kitchen journal with your cooking streak, meals cooked, recent meals, and eight badges to earn. The masthead's issue number counts your meals and shows your streak.
 - **Use it up.** Mark ingredients that need using soon. Recipes that use them come first and say so.
 - **Kitchen staples.** Tick what you always have (oil, salt, garlic, and so on). Recipes count them as on hand and never list them as missing.
 - **Remembers your fridge.** Your ingredient list and preferences come back on your next visit.

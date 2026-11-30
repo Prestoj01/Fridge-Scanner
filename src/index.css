@@ -2903,3 +2903,113 @@ h2[tabindex='-1']:focus {
   border-color: var(--cobalt);
   outline: none;
 }
+
+/* ───────────── Kitchen journal ───────────── */
+
+.journal {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  border: var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.journal__title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+
+.journal__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.journal__stats div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.15rem;
+}
+
+.journal__stats dt {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-stretch: 75%;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.journal__stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.journal__hint {
+  color: var(--color-text-muted);
+}
+
+.journal__subtitle {
+  margin-top: var(--space-2);
+  color: var(--color-accent);
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.15rem var(--space-2);
+  padding: var(--space-2);
+  border: 1.5px dashed var(--color-rule-soft);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+}
+
+.badge--earned {
+  border: 1.5px solid #151312;
+  background: var(--sunshine);
+  color: #151312;
+}
+
+.badge__title {
+  font-weight: 700;
+}
+
+.badge__description {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.journal__recent {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journal__recent li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: var(--rule-thin);
+}
+
+.journal__recent time {
+  color: var(--color-text-muted);
+}

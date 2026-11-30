@@ -1,4 +1,6 @@
+import { useJournal } from '../lib/journalContext'
 import { useSaved } from '../lib/savedContext'
+import { currentStreak } from '../lib/streaks'
 import { useShopping } from '../lib/shoppingContext'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -12,11 +14,17 @@ export function Header() {
   const { saved } = useSaved()
   const { items } = useShopping()
   const toBuy = items.filter((item) => !item.checked).length
+  const { journal } = useJournal()
+  // The issue number counts meals cooked, like a magazine that grows with you.
+  const issue = String(journal.cooked.length + 1).padStart(2, '0')
+  const streak = currentStreak(journal)
   return (
     <header className="masthead">
       <div className="container">
         <div className="masthead__top kicker">
-          <span>No. 01 · Healthy cooking</span>
+          <span>
+            No. {issue} · {streak > 1 ? `${String(streak)}-day streak` : 'Healthy cooking'}
+          </span>
           <span className="masthead__date">{dateFormat.format(new Date())}</span>
           <a href="#saved" className="masthead__link">
             Saved
