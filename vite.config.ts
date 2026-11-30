@@ -4,6 +4,39 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
+/** The Latin font files the first screen always uses. */
+const CRITICAL_FONTS =
+  /(playfair-display-latin-wght-(normal|italic)|archivo-latin-wdth-normal)-[\w-]+\.woff2$/
+
+/**
+ * Preloads the first screen's fonts from index.html, so they download
+ * alongside the scripts instead of after the stylesheet is parsed. Headlines
+ * then appear in Playfair without a visible swap from the fallback font.
+ */
+function preloadFonts(): Plugin {
+  return {
+    name: 'fridge-scanner-preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_, context) {
+        const files = Object.keys(context.bundle ?? {}).filter((name) => CRITICAL_FONTS.test(name))
+        return files.map((file) => ({
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            href: `${process.env.VITE_BASE ?? '/fridge-scanner/'}${file}`,
+            as: 'font',
+            type: 'font/woff2',
+            crossorigin: '',
+          },
+          injectTo: 'head' as const,
+        }))
+      },
+    },
+  }
+}
+
 /** Files from public/ that the app needs offline. */
 const PUBLIC_FILES = ['manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png']
 
@@ -38,7 +71,7 @@ export default defineConfig({
   // GitHub Pages serves the site from /<repo-name>/. The deploy workflow sets
   // VITE_BASE to the exact repository name; the default is used locally.
   base: process.env.VITE_BASE ?? '/fridge-scanner/',
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), serviceWorker(), preloadFonts()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
