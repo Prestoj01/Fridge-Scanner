@@ -37,7 +37,7 @@ it('searches and filters saved recipes', async () => {
   await user.type(screen.getByRole('searchbox', { name: 'Search saved recipes' }), 'soup')
   expect(screen.getByRole('heading', { name: 'Lentil soup' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Chicken stir-fry' })).not.toBeInTheDocument()
-  expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 2')
+  expect(screen.getByText('Showing 1 of 2')).toHaveAttribute('role', 'status')
 
   await user.selectOptions(screen.getByRole('combobox', { name: 'Goal' }), 'high-protein')
   expect(await screen.findByText('No saved recipes match')).toBeInTheDocument()

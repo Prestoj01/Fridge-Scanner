@@ -40,15 +40,21 @@ export function ShareImageButton({ recipe, index }: { recipe: Recipe; index: num
   }
 
   return (
-    <button
-      type="button"
-      className="button button--ghost share-button"
-      disabled={busy}
-      aria-busy={busy}
-      onClick={() => void make()}
-    >
-      <Icon icon={ImageDown} size={16} />
-      {busy ? 'Making image…' : failed ? 'Try again' : 'Save as image'}
-    </button>
+    <>
+      <button
+        type="button"
+        className="button button--ghost share-button"
+        disabled={busy}
+        aria-busy={busy}
+        onClick={() => void make()}
+      >
+        <Icon icon={ImageDown} size={16} />
+        {busy ? 'Making image…' : failed ? 'Try again' : 'Save as image'}
+      </button>
+      {/* Screen readers do not announce a button's label changing. */}
+      <span className="visually-hidden" role="status">
+        {failed ? 'The image could not be made. Try again.' : ''}
+      </span>
+    </>
   )
 }

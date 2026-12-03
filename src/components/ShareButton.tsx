@@ -38,13 +38,19 @@ export function ShareButton({ recipe }: { recipe: Recipe }) {
   }
 
   return (
-    <button
-      type="button"
-      className="button button--ghost share-button"
-      onClick={() => void share()}
-    >
-      <Icon icon={copied ? Check : Share2} size={16} />
-      {copied ? 'Link copied' : 'Share'}
-    </button>
+    <>
+      <button
+        type="button"
+        className="button button--ghost share-button"
+        onClick={() => void share()}
+      >
+        <Icon icon={copied ? Check : Share2} size={16} />
+        {copied ? 'Link copied' : 'Share'}
+      </button>
+      {/* Screen readers do not announce a button's label changing. */}
+      <span className="visually-hidden" role="status">
+        {copied ? 'Link copied' : ''}
+      </span>
+    </>
   )
 }
