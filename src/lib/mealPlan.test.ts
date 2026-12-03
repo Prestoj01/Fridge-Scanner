@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Recipe } from '../types'
 import {
   addToPlan,
@@ -31,6 +31,15 @@ function recipe(title: string, missing: string[], calories?: number): Recipe {
 }
 
 describe('meal plan', () => {
+  // addToPlan drops days before today, so pin "today" to the dates used below.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 30, 12))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('lists today and the next six days', () => {
     expect(planDays(new Date(2026, 11, 29))).toEqual([
       '2026-12-29',
