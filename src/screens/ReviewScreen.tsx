@@ -3,6 +3,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useState, type SyntheticEvent } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
+import { Notice } from '../components/Notice'
 import { PreferencesPanel } from '../components/PreferencesPanel'
 import { LeftoversPanel } from '../components/LeftoversPanel'
 import { StaplesPicker } from '../components/StaplesPicker'
@@ -10,6 +11,7 @@ import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
 import { Food } from '../components/food/Food'
 import { foodKind } from '../lib/foodKind'
+import { normalizeIngredientName } from '../lib/ingredients'
 import type { Leftover } from '../lib/leftovers'
 import type { Staple } from '../lib/staples'
 import type { Ingredient, Preferences } from '../types'
@@ -31,6 +33,14 @@ function plural(count: number, word: string): string {
   return `${String(count)} ${word}${count === 1 ? '' : 's'}`
 }
 
+/** "eggs is", "eggs and milk are", "eggs, milk, and rice are" */
+function alreadyListed(names: readonly string[]): string {
+  const last = names.at(-1) ?? ''
+  if (names.length === 1) return `${last} is`
+  const rest = names.slice(0, -1).join(', ')
+  return `${rest}${names.length > 2 ? ',' : ''} and ${last} are`
+}
+
 function headline(count: number): string {
   if (count === 0) return 'What do you have to *cook with?*'
   return `*${plural(count, 'ingredient')}* on your list`
@@ -50,6 +60,9 @@ export default function ReviewScreen({
 }: ReviewScreenProps) {
   const headingRef = useScreenFocus<HTMLHeadingElement>()
   const [draft, setDraft] = useState('')
+  // Names the user just typed that were already on the list, so nothing happened.
+  const [duplicates, setDuplicates] = useState<string[]>([])
+  const stillListed = duplicates.filter((name) => ingredients.some((item) => item.name === name))
   const calm = useReducedMotion() ?? false
   // Magnets present on arrival drop in one by one; later ones drop at once.
   const [settled, setSettled] = useState(false)
@@ -65,7 +78,14 @@ export default function ReviewScreen({
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
     // Allow several at once: "eggs, milk, spinach".
-    for (const name of draft.split(',')) onAddIngredient(name)
+    const listed = new Set(ingredients.map((item) => item.name))
+    const repeated = new Set<string>()
+    for (const name of draft.split(',')) {
+      const normalized = normalizeIngredientName(name)
+      if (listed.has(normalized)) repeated.add(normalized)
+      onAddIngredient(name)
+    }
+    setDuplicates([...repeated])
     setDraft('')
   }
 
@@ -91,12 +111,16 @@ export default function ReviewScreen({
           maxLength={200}
           onChange={(event) => {
             setDraft(event.target.value)
+            setDuplicates([])
           }}
         />
         <button type="submit" className="button" disabled={draft.trim() === ''}>
           Add
         </button>
       </form>
+      {stillListed.length > 0 && (
+        <Notice>{`${alreadyListed(stillListed)} already on your list.`}</Notice>
+      )}
 
       {ingredients.length === 0 ? (
         <EmptyState

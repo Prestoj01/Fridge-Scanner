@@ -33,6 +33,24 @@ it('finds built-in recipes from typed ingredients', async () => {
   expect(screen.getAllByText('You have everything').length).toBeGreaterThan(0)
 })
 
+it('says when a typed ingredient is already on the list', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Type your ingredients' }))
+  const input = await screen.findByLabelText('Ingredient name')
+  await user.type(input, 'eggs, milk{Enter}')
+  expect(screen.queryByText(/already on your list/)).not.toBeInTheDocument()
+
+  await user.type(input, 'Eggs, rice{Enter}')
+  expect(screen.getByText('eggs is already on your list.')).toBeInTheDocument()
+  const list = screen.getByRole('list', { name: 'Your ingredients' })
+  expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+
+  await user.type(input, 'm')
+  expect(screen.queryByText(/already on your list/)).not.toBeInTheDocument()
+})
+
 it('shows an empty state when nothing matches, and can start over', async () => {
   const user = userEvent.setup()
   render(<App />)
