@@ -44,7 +44,6 @@ export function parseDiet(value: unknown): Diet {
   return value === 'vegetarian' || value === 'vegan' ? value : 'any'
 }
 
-/** Returns a clean recipe, or null if it lacks a title, ingredients, or steps. */
 /** Reads a per-serving nutrition estimate; null if any value is missing or implausible. */
 export function parseNutrition(value: unknown): Nutrition | null {
   if (!isRecord(value)) return null
@@ -63,6 +62,7 @@ export function parseNutrition(value: unknown): Nutrition | null {
   return { calories, protein, carbs, fat }
 }
 
+/** Returns a clean recipe, or null if it lacks a title, ingredients, or steps. */
 export function parseRecipe(value: unknown): RecipeContent | null {
   if (!isRecord(value)) return null
   const title = cleanText(value.title, 120)

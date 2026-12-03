@@ -6,7 +6,7 @@
  *   so the app opens and works offline after the first visit.
  * - Pages load network-first, so a new deploy shows up on the next visit.
  * - Hashed files under assets/ never change, so they load cache-first.
- * - Requests to other origins (the AI API) are left alone.
+ * - Requests to other origins are left alone.
  */
 const VERSION = '__VERSION__'
 const PRECACHE = self.__PRECACHE__
