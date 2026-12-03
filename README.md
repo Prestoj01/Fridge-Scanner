@@ -62,14 +62,16 @@ Shared recipe links carry the whole recipe in the URL, so no server is needed fo
 
 ## Local setup
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer (CI uses Node 24).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Open <http://localhost:5173/fridge-scanner/>.
+
+`npm ci` installs the exact versions in `package-lock.json`, the same as CI. The end-to-end tests also need a browser: run `npx playwright install chromium` once, then `npm run build && npm run e2e`.
 
 ## Deployment
 
