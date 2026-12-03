@@ -4,6 +4,7 @@ import { useEffect, useState, type SyntheticEvent } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { Food } from '../components/food/Food'
 import { Icon } from '../components/Icon'
+import { Notice } from '../components/Notice'
 import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
 import { foodKind } from '../lib/foodKind'
@@ -20,7 +21,8 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
   const { items, add, toggle, remove, clearChecked } = useShopping()
   const calm = useReducedMotion() ?? false
   const [draft, setDraft] = useState('')
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copied = copyState === 'copied'
   const open = items.filter((item) => !item.checked).length
   const anyChecked = items.some((item) => item.checked)
   const canShare = typeof navigator.share === 'function'
@@ -28,7 +30,7 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
   useEffect(() => {
     if (!copied) return
     const id = window.setTimeout(() => {
-      setCopied(false)
+      setCopyState('idle')
     }, 2000)
     return () => {
       window.clearTimeout(id)
@@ -44,9 +46,10 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(listAsText(items))
-      setCopied(true)
+      setCopyState('copied')
     } catch {
-      // Clipboard blocked: nothing more we can do quietly.
+      // Clipboard blocked or unavailable (for example, outside HTTPS).
+      setCopyState('failed')
     }
   }
 
@@ -170,6 +173,14 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
             </button>
           )}
         </div>
+      )}
+      <p className="visually-hidden" role="status">
+        {copied ? 'List copied' : ''}
+      </p>
+      {copyState === 'failed' && items.length > 0 && (
+        <Notice tone="error">
+          Your browser blocked copying. Select the items and copy them yourself.
+        </Notice>
       )}
     </section>
   )

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import App from './App'
 import { recipeFromHash, recipeHash } from './lib/shareLink'
 
@@ -144,6 +144,25 @@ it('adds missing ingredients to a shopping list and checks them off', async () =
 
   await user.click(screen.getByRole('button', { name: 'Clear checked' }))
   expect(await screen.findByText('Nothing to buy')).toBeInTheDocument()
+})
+
+it('says when the shopping list could not be copied, and when it was', async () => {
+  window.history.replaceState(null, '', '#list')
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.type(await screen.findByLabelText('Add to shopping list'), 'lemons{Enter}')
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+
+  writeText.mockRejectedValueOnce(new Error('blocked'))
+  await user.click(screen.getByRole('button', { name: 'Copy list' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your browser blocked copying')
+
+  await user.click(screen.getByRole('button', { name: 'Copy list' }))
+  expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+  expect(screen.getByText('List copied')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('lemons'))
 })
 
 it('swaps a recipe for something different and finds more ideas', async () => {
