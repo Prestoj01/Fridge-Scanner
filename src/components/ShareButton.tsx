@@ -1,5 +1,5 @@
 import { Check, Share2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { recipeLink } from '../lib/shareLink'
 import type { Recipe } from '../types'
 import { Icon } from './Icon'
@@ -7,6 +7,9 @@ import { Icon } from './Icon'
 /** Shares a link to the recipe with the device share sheet, or copies it. */
 export function ShareButton({ recipe }: { recipe: Recipe }) {
   const [copied, setCopied] = useState(false)
+  // Shown when the browser blocks the clipboard, so the link can be copied by hand.
+  const [manualUrl, setManualUrl] = useState<string | null>(null)
+  const linkRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!copied) return
@@ -17,6 +20,12 @@ export function ShareButton({ recipe }: { recipe: Recipe }) {
       window.clearTimeout(id)
     }
   }, [copied])
+
+  useEffect(() => {
+    if (!manualUrl) return
+    linkRef.current?.focus()
+    linkRef.current?.select()
+  }, [manualUrl])
 
   const share = async () => {
     const url = recipeLink(recipe)
@@ -31,9 +40,10 @@ export function ShareButton({ recipe }: { recipe: Recipe }) {
     }
     try {
       await navigator.clipboard.writeText(url)
+      setManualUrl(null)
       setCopied(true)
     } catch {
-      window.prompt('Copy this link to share the recipe:', url)
+      setManualUrl(url)
     }
   }
 
@@ -51,6 +61,20 @@ export function ShareButton({ recipe }: { recipe: Recipe }) {
       <span className="visually-hidden" role="status">
         {copied ? 'Link copied' : ''}
       </span>
+      {manualUrl && (
+        <label className="share-link">
+          <span className="share-link__label">Copy this link to share the recipe</span>
+          <input
+            ref={linkRef}
+            type="text"
+            readOnly
+            value={manualUrl}
+            onFocus={(event) => {
+              event.currentTarget.select()
+            }}
+          />
+        </label>
+      )}
     </>
   )
 }
