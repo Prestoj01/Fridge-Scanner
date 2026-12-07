@@ -100,11 +100,12 @@ CI compares screenshots of the main screens (light and dark) against baselines i
 ```
 src/
   components/   Shared UI: masthead, recipe cards, cooking mode, food illustrations
-  screens/      One component per step (Upload, Review, Recipes) and page (Saved, List, Shared)
+  screens/      One component per step (Upload, Review, Recipes) and page (Saved, Plan, List, Shared)
   hooks/        useScanFlow, which owns the flow state, plus timers and routing
   lib/          Validation, recipe matching, storage, sharing
   data/         Built-in recipe library
   types/        Shared types
+e2e/            Playwright end-to-end, accessibility, and visual tests
 pwa/            Service worker template; the build adds the file list
 public/         Icons, manifest
 ```

@@ -3,6 +3,31 @@
 Notes from the daily code-improvement agent. Each run adds a dated entry; the
 newest date is how the agent decides which repository to work on next.
 
+## 2026-12-07
+
+Changes pushed to `main`:
+
+- Shopping list "Share": a real share error now falls back to copying the
+  list; closing the sheet still does nothing.
+- Recipe "Share": when the clipboard is blocked, an inline, selected,
+  read-only link field replaces the `window.prompt` fallback.
+- Saved page: keyed by recipe title instead of id. Every recipe opened from a
+  share link has the id `shared`, so saving two of them gave duplicate React
+  keys.
+- README: project structure now lists the Plan screen and `e2e/`.
+
+Only four changes: the rest of the code I read (storage, validation, input
+limits, wake lock, timers, service worker) already handles failures well.
+
+Ideas for later (still open from last time):
+
+- `package 2.json` and the unused `src/lib/blob.ts` (with its test) can be
+  deleted once Preston confirms neither is wanted.
+- `playChime` uses `void context.close()`; a `.catch` would avoid a rare
+  unhandled rejection.
+- Shared recipes could get an id derived from their title, so other code
+  that keys by id never sees duplicates.
+
 ## 2026-12-03
 
 Changes pushed to `main`:
