@@ -56,8 +56,10 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
   const share = async () => {
     try {
       await navigator.share({ title: 'Shopping list', text: listAsText(items) })
-    } catch {
-      // The user closed the share sheet.
+    } catch (error) {
+      // The user closed the share sheet: do nothing. Otherwise fall back to copying.
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      await copy()
     }
   }
 

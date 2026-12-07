@@ -183,6 +183,30 @@ it('says when the shopping list could not be copied, and when it was', async () 
   expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('lemons'))
 })
 
+it('copies the shopping list when sharing fails, but not when the sheet is closed', async () => {
+  const share = vi.fn()
+  Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+  try {
+    window.history.replaceState(null, '', '#list')
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(await screen.findByLabelText('Add to shopping list'), 'lemons{Enter}')
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+
+    share.mockRejectedValueOnce(new DOMException('closed', 'AbortError'))
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+    expect(writeText).not.toHaveBeenCalled()
+
+    share.mockRejectedValueOnce(new DOMException('not allowed', 'NotAllowedError'))
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('lemons'))
+  } finally {
+    Reflect.deleteProperty(navigator, 'share')
+  }
+})
+
 it('swaps a recipe for something different and finds more ideas', async () => {
   const user = userEvent.setup()
   render(<App />)
