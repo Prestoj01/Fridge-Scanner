@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { AppProviders } from '../test/providers'
 import type { Recipe } from '../types'
 import SavedScreen from './SavedScreen'
@@ -43,4 +43,29 @@ it('searches and filters saved recipes', async () => {
   expect(await screen.findByText('No saved recipes match')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Clear filters' }))
   expect(screen.getByRole('heading', { name: 'Chicken stir-fry' })).toBeInTheDocument()
+})
+
+it('lists two recipes saved from share links, which share an id', async () => {
+  // Every recipe opened from a share link has the id "shared".
+  const shared = (title: string) => ({ ...recipe(title, 20, 10), id: 'shared' })
+  localStorage.setItem(
+    'fridge-scanner:saved-recipes',
+    JSON.stringify([shared('Lentil soup'), shared('Chicken stir-fry')]),
+  )
+  const consoleError = vi.spyOn(console, 'error')
+  const user = userEvent.setup()
+  render(
+    <AppProviders>
+      <SavedScreen onClose={() => undefined} />
+    </AppProviders>,
+  )
+
+  await user.click(screen.getByRole('button', { name: 'Remove Lentil soup from saved' }))
+  expect(screen.queryByRole('heading', { name: 'Lentil soup' })).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Chicken stir-fry' })).toBeInTheDocument()
+  expect(consoleError).not.toHaveBeenCalledWith(
+    expect.stringContaining('same key'),
+    expect.anything(),
+  )
+  consoleError.mockRestore()
 })

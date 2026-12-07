@@ -9,6 +9,7 @@ import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
 import { useJournal } from '../lib/journalContext'
 import { useSaved } from '../lib/savedContext'
+import { recipeKey } from '../lib/savedRecipes'
 import {
   filterSaved,
   isFiltering,
@@ -162,7 +163,7 @@ export default function SavedScreen({ onClose }: SavedScreenProps) {
           ) : (
             <ul className="recipe-list">
               {shown.map((recipe, index) => (
-                <m.li key={recipe.id} layout>
+                <m.li key={recipeKey(recipe)} layout>
                   <RecipeCard recipe={recipe} index={index} />
                 </m.li>
               ))}
