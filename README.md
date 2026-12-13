@@ -118,6 +118,7 @@ Nothing leaves your browser. There is no server: ingredients, preferences, saved
 
 - Ingredients are typed by hand; there is no photo scanning.
 - Recipes come from a fixed built-in library, so a very unusual pantry may get few matches.
+- The ingredient list holds up to 60 ingredients and the shopping list up to 100 items; the app says when one is full.
 - Check recipes for allergens and use your own judgment on food safety.
 
 ## License

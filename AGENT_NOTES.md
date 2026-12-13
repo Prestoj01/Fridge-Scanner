@@ -3,6 +3,44 @@
 Notes from the daily code-improvement agent. Each run adds a dated entry; the
 newest date is how the agent decides which repository to work on next.
 
+## 2026-12-13
+
+Changes pushed to `main`:
+
+- Timer chime: a failed `AudioContext.close()` is now caught instead of
+  becoming an unhandled promise rejection (with tests).
+- Ingredient list: adding stops at 60 items and names are cut to 60
+  characters, the same limits the saved list applies on load, so extras no
+  longer vanish after a reload. The Review screen says when the list is full
+  and disables Add.
+- Shopping list: same fix at 100 items / 60-character names, with a "list is
+  full" notice; `isOnList` uses the same name rule.
+- Leftovers: "Remake it" now marks ingredients as use-soon even when their
+  names contain extra spaces (first tests for `useScanFlow`).
+- Shopping list: Copy and Share are hidden when every item is checked off,
+  since they would only copy the heading.
+- README: lists the two list limits.
+
+Checks: lint, Prettier, 156 unit tests, build, the Playwright suite, and a
+headless smoke test of the built site. The same four mobile visual snapshots
+(start screen, recipe card) differ in this sandbox by the same pixel counts
+as on unchanged `main`, so they are an environment difference.
+
+Opened a proposal issue to delete `package 2.json` and the unused
+`src/lib/blob.ts` (and its test); waiting for Preston's answer.
+
+Ideas for later:
+
+- `React.lazy` caches a failed chunk import, so the error boundary's "Try
+  again" cannot reload a lazy screen that failed to load; retrying would need
+  a fresh `lazy()` (or a page reload) on retry.
+- The lazy screens use `fallback={null}`; a short, delayed loading line would
+  help on slow connections before the service worker has cached them.
+- "Add to shopping list" buttons on recipes stay unchanged when the list is
+  full; they could say so.
+- Shared recipes could get an id derived from their title, so other code
+  that keys by id never sees duplicates.
+
 ## 2026-12-07
 
 Changes pushed to `main`:
