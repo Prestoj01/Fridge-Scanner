@@ -18,7 +18,10 @@ export function playChime(): void {
       oscillator.start(start)
       oscillator.stop(start + 0.4)
     })
-    window.setTimeout(() => void context.close(), 1500)
+    window.setTimeout(() => {
+      // Closing can fail if the browser already closed it; nothing to do then.
+      context.close().catch(() => undefined)
+    }, 1500)
   } catch {
     // Audio blocked or unavailable: the visual alert still shows.
   }
