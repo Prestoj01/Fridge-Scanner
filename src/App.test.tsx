@@ -184,6 +184,8 @@ it('adds missing ingredients to a shopping list and checks them off', async () =
   await user.click(within(list).getByRole('checkbox'))
   expect(within(list).getByRole('checkbox')).toBeChecked()
   expect(screen.getByText('All done. Nice shopping.')).toBeInTheDocument()
+  // Nothing is left to buy, so there is nothing to copy.
+  expect(screen.queryByRole('button', { name: 'Copy list' })).not.toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Clear checked' }))
   expect(await screen.findByText('Nothing to buy')).toBeInTheDocument()

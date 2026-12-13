@@ -165,11 +165,14 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
 
       {items.length > 0 && (
         <div className="shopping__actions">
-          <button type="button" className="button" onClick={() => void copy()}>
-            <Icon icon={copied ? Check : Copy} size={16} />
-            {copied ? 'Copied' : 'Copy list'}
-          </button>
-          {canShare && (
+          {/* With everything checked off there is nothing left to copy or share. */}
+          {open > 0 && (
+            <button type="button" className="button" onClick={() => void copy()}>
+              <Icon icon={copied ? Check : Copy} size={16} />
+              {copied ? 'Copied' : 'Copy list'}
+            </button>
+          )}
+          {open > 0 && canShare && (
             <button type="button" className="button" onClick={() => void share()}>
               <Icon icon={Share2} size={16} />
               Share
