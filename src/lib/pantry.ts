@@ -1,4 +1,5 @@
 import { DEFAULT_PREFERENCES, type Ingredient, type Preferences } from '../types'
+import { MAX_INGREDIENT_NAME, MAX_INGREDIENTS } from './ingredients'
 import { readStored, removeStored, writeStored } from './storage'
 import { isRecord, parsePreferences } from './validate'
 
@@ -13,7 +14,7 @@ function parsePantry(value: unknown): Pantry | null {
   if (!isRecord(value) || !Array.isArray(value.ingredients)) return null
   const ingredients = value.ingredients.flatMap((item): Ingredient[] => {
     if (!isRecord(item) || typeof item.id !== 'string' || typeof item.name !== 'string') return []
-    const name = item.name.trim().slice(0, 60)
+    const name = item.name.trim().slice(0, MAX_INGREDIENT_NAME)
     if (name === '') return []
     return [
       {
@@ -28,7 +29,7 @@ function parsePantry(value: unknown): Pantry | null {
   const preferences = parsePreferences(
     isRecord(value.preferences) ? value.preferences : { diet: value.diet },
   )
-  return { ingredients: ingredients.slice(0, 60), preferences }
+  return { ingredients: ingredients.slice(0, MAX_INGREDIENTS), preferences }
 }
 
 /** The ingredient list and diet from the last visit, if any. */

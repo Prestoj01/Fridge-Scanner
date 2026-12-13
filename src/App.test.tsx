@@ -51,6 +51,31 @@ it('says when a typed ingredient is already on the list', async () => {
   expect(screen.queryByText(/already on your list/)).not.toBeInTheDocument()
 })
 
+it('says when the ingredient list is full', async () => {
+  const user = userEvent.setup()
+  const ingredients = Array.from({ length: 59 }, (_, i) => ({
+    id: String(i),
+    name: `item ${String(i)}`,
+    source: 'manual',
+  }))
+  localStorage.setItem('fridge-scanner:pantry', JSON.stringify({ ingredients, preferences: {} }))
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: /Type your ingredients|Edit/ }))
+  const input = await screen.findByLabelText('Ingredient name')
+  expect(screen.queryByText(/Your list is full/)).not.toBeInTheDocument()
+
+  await user.type(input, 'eggs, milk{Enter}')
+  const list = screen.getByRole('list', { name: 'Your ingredients' })
+  expect(within(list).getAllByRole('listitem')).toHaveLength(60)
+  expect(within(list).queryByText('milk')).not.toBeInTheDocument()
+  expect(
+    screen.getByText('Your list is full at 60 ingredients. Remove some to add more.'),
+  ).toBeInTheDocument()
+  await user.type(input, 'rice')
+  expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+})
+
 it('shows an empty state when nothing matches, and can start over', async () => {
   const user = userEvent.setup()
   render(<App />)

@@ -11,7 +11,7 @@ import { RevealText } from '../components/RevealText'
 import { useScreenFocus } from '../hooks/useScreenFocus'
 import { Food } from '../components/food/Food'
 import { foodKind } from '../lib/foodKind'
-import { normalizeIngredientName } from '../lib/ingredients'
+import { MAX_INGREDIENTS, normalizeIngredientName } from '../lib/ingredients'
 import type { Leftover } from '../lib/leftovers'
 import type { Staple } from '../lib/staples'
 import type { Ingredient, Preferences } from '../types'
@@ -63,6 +63,7 @@ export default function ReviewScreen({
   // Names the user just typed that were already on the list, so nothing happened.
   const [duplicates, setDuplicates] = useState<string[]>([])
   const stillListed = duplicates.filter((name) => ingredients.some((item) => item.name === name))
+  const full = ingredients.length >= MAX_INGREDIENTS
   const calm = useReducedMotion() ?? false
   // Magnets present on arrival drop in one by one; later ones drop at once.
   const [settled, setSettled] = useState(false)
@@ -114,10 +115,13 @@ export default function ReviewScreen({
             setDuplicates([])
           }}
         />
-        <button type="submit" className="button" disabled={draft.trim() === ''}>
+        <button type="submit" className="button" disabled={draft.trim() === '' || full}>
           Add
         </button>
       </form>
+      {full && (
+        <Notice>{`Your list is full at ${String(MAX_INGREDIENTS)} ingredients. Remove some to add more.`}</Notice>
+      )}
       {stillListed.length > 0 && (
         <Notice>{`${alreadyListed(stillListed)} already on your list.`}</Notice>
       )}
