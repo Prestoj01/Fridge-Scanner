@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addIngredients } from '../lib/ingredients'
+import { addIngredients, normalizeIngredientName } from '../lib/ingredients'
 import { loadPantry, savePantry } from '../lib/pantry'
 import { suggestFromLibrary } from '../lib/recipeLibrary'
 import { isCoveredByStaples, loadStaples, saveStaples, type Staple } from '../lib/staples'
@@ -101,7 +101,8 @@ export function useScanFlow(): ScanFlow {
 
   /** Adds names to the list marked to use soon, for leftovers, then opens the list. */
   const cookWithLeftover = (names: readonly string[]) => {
-    const wanted = new Set(names.map((name) => name.trim().toLowerCase()))
+    // Match the names as the list stores them, or extra spaces would skip the mark.
+    const wanted = new Set(names.map(normalizeIngredientName))
     setIngredients((current) =>
       addIngredients(current, names, 'manual').map((item) =>
         wanted.has(item.name) ? { ...item, useSoon: true } : item,
