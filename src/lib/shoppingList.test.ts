@@ -4,6 +4,7 @@ import {
   isOnList,
   listAsText,
   loadShoppingList,
+  MAX_SHOPPING_ITEMS,
   storeShoppingList,
 } from './shoppingList'
 
@@ -25,6 +26,26 @@ describe('shopping list', () => {
     if (!first) throw new Error('expected an item')
     const list = addToList([{ ...first, checked: true }], ['Garlic'], null)
     expect(list).toEqual([{ ...first, checked: false }])
+  })
+
+  it('stops adding new items when full, but still re-opens checked ones', () => {
+    const names = Array.from({ length: MAX_SHOPPING_ITEMS }, (_, i) => `item ${String(i)}`)
+    const full = addToList([], names, null)
+    expect(full).toHaveLength(MAX_SHOPPING_ITEMS)
+    expect(addToList(full, ['lemons'], null)).toHaveLength(MAX_SHOPPING_ITEMS)
+    const [first, ...rest] = full
+    if (!first) throw new Error('expected an item')
+    const reopened = addToList([{ ...first, checked: true }, ...rest], ['item 0'], null)
+    expect(reopened[0]?.checked).toBe(false)
+  })
+
+  it('cuts long names to the length a reload keeps', () => {
+    const long = 'a'.repeat(80)
+    const list = addToList([], [long], null)
+    expect(list[0]?.name).toHaveLength(60)
+    expect(isOnList(list, [long])).toBe(true)
+    storeShoppingList(list)
+    expect(loadShoppingList()).toEqual(list)
   })
 
   it('knows when a recipe’s items are already on the list', () => {

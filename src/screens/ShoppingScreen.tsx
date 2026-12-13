@@ -10,7 +10,7 @@ import { useScreenFocus } from '../hooks/useScreenFocus'
 import { foodKind } from '../lib/foodKind'
 import { useShopping } from '../lib/shoppingContext'
 import { groupByAisle } from '../lib/aisles'
-import { listAsText } from '../lib/shoppingList'
+import { listAsText, MAX_SHOPPING_ITEMS } from '../lib/shoppingList'
 
 interface ShoppingScreenProps {
   onClose: () => void
@@ -25,6 +25,7 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
   const copied = copyState === 'copied'
   const open = items.filter((item) => !item.checked).length
   const anyChecked = items.some((item) => item.checked)
+  const full = items.length >= MAX_SHOPPING_ITEMS
   const canShare = typeof navigator.share === 'function'
 
   useEffect(() => {
@@ -92,10 +93,15 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
             setDraft(event.target.value)
           }}
         />
-        <button type="submit" className="button" disabled={draft.trim() === ''}>
+        <button type="submit" className="button" disabled={draft.trim() === '' || full}>
           Add
         </button>
       </form>
+      {full && (
+        <Notice>
+          {`Your list is full at ${String(MAX_SHOPPING_ITEMS)} items. Clear checked items or remove some to add more.`}
+        </Notice>
+      )}
 
       {items.length === 0 ? (
         <EmptyState

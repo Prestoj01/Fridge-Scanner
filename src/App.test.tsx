@@ -208,6 +208,31 @@ it('says when the shopping list could not be copied, and when it was', async () 
   expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('lemons'))
 })
 
+it('says when the shopping list is full', async () => {
+  const items = Array.from({ length: 100 }, (_, i) => ({
+    id: String(i),
+    name: `item ${String(i)}`,
+    checked: false,
+    forRecipe: null,
+  }))
+  localStorage.setItem('fridge-scanner:shopping-list', JSON.stringify(items))
+  window.history.replaceState(null, '', '#list')
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.type(await screen.findByLabelText('Add to shopping list'), 'lemons')
+  expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+  expect(
+    screen.getByText(
+      'Your list is full at 100 items. Clear checked items or remove some to add more.',
+    ),
+  ).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Remove item 0' }))
+  expect(screen.queryByText(/Your list is full/)).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled()
+})
+
 it('copies the shopping list when sharing fails, but not when the sheet is closed', async () => {
   const share = vi.fn()
   Object.defineProperty(navigator, 'share', { value: share, configurable: true })
