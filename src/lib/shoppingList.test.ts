@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  addOutcome,
   addToList,
   isOnList,
   listAsText,
@@ -64,6 +65,22 @@ describe('shopping list', () => {
     expect(noRoomFor(checked, ['Item 0'])).toBe(false)
     expect(noRoomFor(full, ['  '])).toBe(false)
     expect(noRoomFor(full.slice(1), ['basil'])).toBe(false)
+  })
+
+  it('reports typed names that were already listed or did not fit', () => {
+    const names = Array.from({ length: MAX_SHOPPING_ITEMS - 1 }, (_, i) => `item ${String(i)}`)
+    const list = addToList([], ['milk', ...names.slice(1)], null)
+    const typed = ['Milk', 'lemons', 'rice', 'rice', ' ']
+    expect(addOutcome(list, typed)).toEqual({ alreadyListed: ['milk'], noRoom: ['rice'] })
+    // The outcome matches what addToList really does.
+    const next = addToList(list, typed, null)
+    expect(next.map((item) => item.name)).toContain('lemons')
+    expect(next.map((item) => item.name)).not.toContain('rice')
+  })
+
+  it('does not report checked-off names, which are re-opened', () => {
+    const list = addToList([], ['milk'], null).map((item) => ({ ...item, checked: true }))
+    expect(addOutcome(list, ['milk'])).toEqual({ alreadyListed: [], noRoom: [] })
   })
 
   it('formats open items as text and persists', () => {

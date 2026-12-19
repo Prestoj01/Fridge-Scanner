@@ -10,7 +10,7 @@ import { useScreenFocus } from '../hooks/useScreenFocus'
 import { foodKind } from '../lib/foodKind'
 import { useShopping } from '../lib/shoppingContext'
 import { groupByAisle } from '../lib/aisles'
-import { listAsText, MAX_SHOPPING_ITEMS } from '../lib/shoppingList'
+import { addOutcome, listAsText, MAX_SHOPPING_ITEMS, type AddOutcome } from '../lib/shoppingList'
 
 interface ShoppingScreenProps {
   onClose: () => void
@@ -21,6 +21,8 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
   const { items, add, toggle, remove, clearChecked } = useShopping()
   const calm = useReducedMotion() ?? false
   const [draft, setDraft] = useState('')
+  // What happened to the last typed names that were not added.
+  const [skipped, setSkipped] = useState<AddOutcome | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const copied = copyState === 'copied'
   const open = items.filter((item) => !item.checked).length
@@ -40,7 +42,10 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
 
   const handleAdd = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
-    add(draft.split(','), null)
+    const names = draft.split(',')
+    const outcome = addOutcome(items, names)
+    setSkipped(outcome.alreadyListed.length > 0 || outcome.noRoom.length > 0 ? outcome : null)
+    add(names, null)
     setDraft('')
   }
 
@@ -91,12 +96,19 @@ export default function ShoppingScreen({ onClose }: ShoppingScreenProps) {
           maxLength={200}
           onChange={(event) => {
             setDraft(event.target.value)
+            setSkipped(null)
           }}
         />
         <button type="submit" className="button" disabled={draft.trim() === '' || full}>
           Add
         </button>
       </form>
+      {skipped && skipped.alreadyListed.length > 0 && (
+        <Notice>{`Already on your list: ${skipped.alreadyListed.join(', ')}.`}</Notice>
+      )}
+      {skipped && skipped.noRoom.length > 0 && (
+        <Notice>{`Not added, the list is full: ${skipped.noRoom.join(', ')}.`}</Notice>
+      )}
       {full && (
         <Notice>
           {`Your list is full at ${String(MAX_SHOPPING_ITEMS)} items. Clear checked items or remove some to add more.`}

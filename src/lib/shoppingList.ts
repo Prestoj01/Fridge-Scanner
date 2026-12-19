@@ -73,6 +73,37 @@ export function addToList(
   return next.slice(0, MAX_SHOPPING_ITEMS)
 }
 
+export interface AddOutcome {
+  /** Typed names that were already open on the list, so nothing changed. */
+  alreadyListed: string[]
+  /** Typed names that did not fit because the list was full. */
+  noRoom: string[]
+}
+
+/** What `addToList` will do with these names, for telling the user. */
+export function addOutcome(items: readonly ShoppingItem[], names: readonly string[]): AddOutcome {
+  const open = new Set(items.filter((item) => !item.checked).map((item) => item.name))
+  const listed = new Set(items.map((item) => item.name))
+  const alreadyListed: string[] = []
+  const noRoom: string[] = []
+  let count = items.length
+  for (const raw of names) {
+    const name = listName(raw)
+    if (name === '') continue
+    if (listed.has(name)) {
+      if (open.has(name) && !alreadyListed.includes(name)) alreadyListed.push(name)
+      continue
+    }
+    if (count >= MAX_SHOPPING_ITEMS) {
+      if (!noRoom.includes(name)) noRoom.push(name)
+      continue
+    }
+    listed.add(name)
+    count += 1
+  }
+  return { alreadyListed, noRoom }
+}
+
 /**
  * True when some of these names are not on the list at all and the list has
  * no room left, so adding them would do nothing.
