@@ -19,6 +19,7 @@ import {
 } from '../lib/mealPlan'
 import { isOnList } from '../lib/shoppingList'
 import { useShopping } from '../lib/shoppingContext'
+import { LoadingLine } from '../components/LoadingLine'
 
 interface PlanScreenProps {
   onClose: () => void
@@ -207,7 +208,7 @@ export default function PlanScreen({ onClose }: PlanScreenProps) {
       )}
 
       {cooking && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LoadingLine label="Opening cooking mode…" />}>
           <CookingMode
             recipe={cooking.recipe}
             onClose={() => {

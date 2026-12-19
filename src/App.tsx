@@ -6,6 +6,7 @@ import { Footer } from './components/Footer'
 import { Icon } from './components/Icon'
 import { Header } from './components/Header'
 import { JournalProvider } from './components/JournalProvider'
+import { LoadingLine } from './components/LoadingLine'
 import { PageWipe } from './components/PageWipe'
 import { SavedProvider } from './components/SavedProvider'
 import { ShoppingProvider } from './components/ShoppingProvider'
@@ -86,7 +87,7 @@ function Kitchen() {
           <div className="container">
             {view === 'saved' ? (
               <ErrorBoundary>
-                <Suspense fallback={null}>
+                <Suspense fallback={<LoadingLine label="Loading the page…" />}>
                   <SavedScreen
                     onClose={() => {
                       open('flow')
@@ -96,7 +97,7 @@ function Kitchen() {
               </ErrorBoundary>
             ) : view === 'shared' ? (
               <ErrorBoundary>
-                <Suspense fallback={null}>
+                <Suspense fallback={<LoadingLine label="Loading the page…" />}>
                   <SharedScreen
                     hash={hash}
                     onClose={() => {
@@ -107,7 +108,7 @@ function Kitchen() {
               </ErrorBoundary>
             ) : view === 'plan' ? (
               <ErrorBoundary>
-                <Suspense fallback={null}>
+                <Suspense fallback={<LoadingLine label="Loading the page…" />}>
                   <PlanScreen
                     onClose={() => {
                       open('flow')
@@ -117,7 +118,7 @@ function Kitchen() {
               </ErrorBoundary>
             ) : view === 'list' ? (
               <ErrorBoundary>
-                <Suspense fallback={null}>
+                <Suspense fallback={<LoadingLine label="Loading the page…" />}>
                   <ShoppingScreen
                     onClose={() => {
                       open('flow')

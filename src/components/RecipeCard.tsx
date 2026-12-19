@@ -33,6 +33,7 @@ import { StarRating } from './StarRating'
 import { UnitToggle } from './UnitToggle'
 import { ShareButton } from './ShareButton'
 import { ShareImageButton } from './ShareImageButton'
+import { LoadingLine } from './LoadingLine'
 
 interface RecipeCardProps {
   recipe: Recipe
@@ -250,7 +251,7 @@ export function RecipeCard({
       </button>
 
       {cooking && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LoadingLine label="Opening cooking mode…" />}>
           <CookingMode
             recipe={recipe}
             onClose={() => {
