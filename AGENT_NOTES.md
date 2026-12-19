@@ -3,6 +3,44 @@
 Notes from the daily code-improvement agent. Each run adds a dated entry; the
 newest date is how the agent decides which repository to work on next.
 
+## 2026-12-19
+
+Changes pushed to `main`:
+
+- Lazy screens (Saved, Plan, Shopping list, shared recipe, cooking mode) retry
+  a failed download once. If it still fails, the error boundary says the page
+  could not be downloaded, and "Try again" reloads the page, because React
+  keeps a failed lazy import (new `src/lib/chunkLoad.ts`, with tests).
+- Those screens show a "Loading…" line when their code takes longer than
+  400 ms to arrive, instead of a blank area (`LoadingLine`, with tests).
+- Recipe and week-plan "Add to shopping list" buttons become a "Shopping list
+  is full" link to the list when it has no room (`noRoomFor`, with tests).
+- Shopping list page: typed items that were already listed, or that did not
+  fit, are now named in a notice instead of being dropped silently
+  (`addOutcome`, first `ShoppingScreen` test).
+- `index.html`: a `<noscript>` message instead of a blank page.
+
+Checks: lint, Prettier, 170 unit tests, build, the Playwright suite (with the
+installed Chrome), and extra one-off browser checks of a slow and a failed
+screen download and a full list (not committed). The same four mobile visual
+snapshots differ by the same pixel counts as on unchanged `main`
+(environment difference, as before).
+
+Proposal #1 (delete `package 2.json` and `src/lib/blob.ts`) still has no
+answer from Preston.
+
+Ideas for later:
+
+- Shared recipe ids: no longer needed. Everything that stores recipes keys
+  them by title, so the fixed `shared` id causes no duplicates now.
+- `SharedScreen` decodes the URL hash on every render; a `useMemo` on `hash`
+  would avoid repeat work (small gain).
+- `useWakeLock` can hold two sentinels if the tab becomes visible while a
+  request is still pending; harmless today, since the browser drops them on
+  hide.
+- The e2e suite cannot use the sandbox's preinstalled Playwright browser with
+  `CI=1` (version mismatch); running without `CI` uses the installed Chrome.
+
 ## 2026-12-13
 
 Changes pushed to `main`:
