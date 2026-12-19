@@ -5,6 +5,7 @@ import {
   listAsText,
   loadShoppingList,
   MAX_SHOPPING_ITEMS,
+  noRoomFor,
   storeShoppingList,
 } from './shoppingList'
 
@@ -52,6 +53,17 @@ describe('shopping list', () => {
     const list = addToList([], ['garlic', 'pasta'], null)
     expect(isOnList(list, ['Garlic'])).toBe(true)
     expect(isOnList(list, ['garlic', 'basil'])).toBe(false)
+  })
+
+  it('knows when a full list has no room for new items', () => {
+    const names = Array.from({ length: MAX_SHOPPING_ITEMS }, (_, i) => `item ${String(i)}`)
+    const full = addToList([], names, null)
+    expect(noRoomFor(full, ['basil'])).toBe(true)
+    // Names already listed (even checked off) need no room: they are re-opened.
+    const checked = full.map((item, i) => (i === 0 ? { ...item, checked: true } : item))
+    expect(noRoomFor(checked, ['Item 0'])).toBe(false)
+    expect(noRoomFor(full, ['  '])).toBe(false)
+    expect(noRoomFor(full.slice(1), ['basil'])).toBe(false)
   })
 
   it('formats open items as text and persists', () => {

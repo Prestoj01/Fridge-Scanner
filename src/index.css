@@ -1437,6 +1437,18 @@ a {
   color: var(--color-good);
 }
 
+.add-to-list--full {
+  border-color: transparent;
+  padding-left: 0;
+  color: var(--color-text-muted);
+}
+
+.add-to-list--full:hover {
+  background: transparent;
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
 .add-to-list--done:hover {
   background: transparent;
   color: var(--color-good);

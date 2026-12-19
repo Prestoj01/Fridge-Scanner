@@ -1,6 +1,6 @@
-import { Check, Plus } from 'lucide-react'
+import { Check, ListX, Plus } from 'lucide-react'
 import { useShopping } from '../lib/shoppingContext'
-import { isOnList } from '../lib/shoppingList'
+import { isOnList, noRoomFor } from '../lib/shoppingList'
 import { Icon } from './Icon'
 
 interface AddToListButtonProps {
@@ -19,6 +19,9 @@ export function AddToListButton({ names, recipeTitle }: AddToListButtonProps) {
       </a>
     )
   }
+  if (noRoomFor(items, names)) {
+    return <ListFullLink />
+  }
   return (
     <button
       type="button"
@@ -30,5 +33,15 @@ export function AddToListButton({ names, recipeTitle }: AddToListButtonProps) {
       <Icon icon={Plus} size={16} />
       Add {names.length === 1 ? 'it' : `all ${String(names.length)}`} to shopping list
     </button>
+  )
+}
+
+/** Shown instead of an add button when the list has no room left. */
+export function ListFullLink() {
+  return (
+    <a href="#list" className="add-to-list add-to-list--full">
+      <Icon icon={ListX} size={16} />
+      Shopping list is full: open it to make room
+    </a>
   )
 }

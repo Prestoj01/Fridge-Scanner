@@ -17,8 +17,9 @@ import {
   weekShopping,
   type PlanEntry,
 } from '../lib/mealPlan'
-import { isOnList } from '../lib/shoppingList'
+import { isOnList, noRoomFor } from '../lib/shoppingList'
 import { useShopping } from '../lib/shoppingContext'
+import { ListFullLink } from '../components/AddToListButton'
 import { LoadingLine } from '../components/LoadingLine'
 
 interface PlanScreenProps {
@@ -95,6 +96,8 @@ export default function PlanScreen({ onClose }: PlanScreenProps) {
                   <Icon icon={Check} size={16} />
                   On your shopping list
                 </a>
+              ) : noRoomFor(items, shopping) ? (
+                <ListFullLink />
               ) : (
                 <button
                   type="button"

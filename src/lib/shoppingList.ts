@@ -73,6 +73,19 @@ export function addToList(
   return next.slice(0, MAX_SHOPPING_ITEMS)
 }
 
+/**
+ * True when some of these names are not on the list at all and the list has
+ * no room left, so adding them would do nothing.
+ */
+export function noRoomFor(items: readonly ShoppingItem[], names: readonly string[]): boolean {
+  if (items.length < MAX_SHOPPING_ITEMS) return false
+  const listed = new Set(items.map((item) => item.name))
+  return names.some((name) => {
+    const cleaned = listName(name)
+    return cleaned !== '' && !listed.has(cleaned)
+  })
+}
+
 export function isOnList(items: readonly ShoppingItem[], names: readonly string[]): boolean {
   const open = new Set(items.filter((item) => !item.checked).map((item) => item.name))
   return names.every((name) => open.has(listName(name)))
