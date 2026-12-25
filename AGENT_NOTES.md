@@ -3,6 +3,37 @@
 Notes from the daily code-improvement agent. Each run adds a dated entry; the
 newest date is how the agent decides which repository to work on next.
 
+## 2026-12-25
+
+Changes pushed to `main`:
+
+- Proposal #1 (approved by Preston): deleted `package 2.json`,
+  `src/lib/blob.ts` and `src/lib/blob.test.ts`; issue closed.
+- Shared recipe links longer than 200,000 characters are refused before
+  decoding (`MAX_RECIPE_HASH_LENGTH`; the largest valid recipe is far below
+  it), with tests.
+- `SharedScreen` decodes the hash once per link (`useMemo`); first tests for
+  the screen.
+- `useWakeLock`: no second request while one is pending or a lock is held,
+  and a failed `release()` is caught (first tests for the hook).
+- Theme switch: a skipped view transition no longer leaves an unhandled
+  rejection (`transition.ready` is caught), with a test.
+- "Save as image": the canvas renderer loads through `retryOnce`, and a
+  failed download says so instead of the generic "could not be made"
+  message (first `ShareImageButton` tests).
+
+Checks: lint, Prettier, unit tests, build, the Playwright suite, and a
+headless smoke test of the built site.
+
+Ideas for later:
+
+- Vitest reports unhandled rejections only for the whole run, not as a
+  failing test, so the "no unhandled rejection" tests spy on `.catch`.
+- `ShareImageButton` revokes the download URL after 1 s; fine on desktop,
+  untested on slow mobile downloads.
+- The e2e suite cannot use the sandbox's preinstalled Playwright browser with
+  `CI=1` (version mismatch); running without `CI` uses the installed Chrome.
+
 ## 2026-12-19
 
 Changes pushed to `main`:
