@@ -1,4 +1,5 @@
 import { m } from 'motion/react'
+import { useMemo } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { RecipeCard } from '../components/RecipeCard'
 import { RevealText } from '../components/RevealText'
@@ -13,7 +14,8 @@ interface SharedScreenProps {
 /** A recipe opened from a share link. */
 export default function SharedScreen({ hash, onClose }: SharedScreenProps) {
   const headingRef = useScreenFocus<HTMLHeadingElement>()
-  const recipe = recipeFromHash(hash)
+  // Decode once per link, so re-renders keep the same recipe object.
+  const recipe = useMemo(() => recipeFromHash(hash), [hash])
   return (
     <section className="screen" aria-labelledby="shared-heading">
       <header className="screen__header">
