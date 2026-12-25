@@ -56,19 +56,23 @@ export function switchTheme(next: Theme, origin?: { x: number; y: number }): voi
     Math.max(origin.x, window.innerWidth - origin.x),
     Math.max(origin.y, window.innerHeight - origin.y),
   )
-  void transition.ready.then(() => {
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${String(origin.x)}px ${String(origin.y)}px)`,
-          `circle(${String(radius)}px at ${String(origin.x)}px ${String(origin.y)}px)`,
-        ],
-      },
-      {
-        duration: 700,
-        easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-        pseudoElement: '::view-transition-new(root)',
-      },
-    )
-  })
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${String(origin.x)}px ${String(origin.y)}px)`,
+            `circle(${String(radius)}px at ${String(origin.x)}px ${String(origin.y)}px)`,
+          ],
+        },
+        {
+          duration: 700,
+          easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    })
+    // `ready` rejects when the transition is skipped, e.g. a second click
+    // starts another one. The theme has already switched, so just stop.
+    .catch(() => undefined)
 }
