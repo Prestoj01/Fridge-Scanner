@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RecipeContent } from '../types'
-import { isRecipeHash, recipeFromHash, recipeHash } from './shareLink'
+import { MAX_RECIPE_HASH_LENGTH, isRecipeHash, recipeFromHash, recipeHash } from './shareLink'
 
 const recipe: RecipeContent = {
   title: 'Crème fraîche omelette — très bon',
@@ -34,5 +34,26 @@ describe('share links', () => {
     expect(recipeFromHash('#saved')).toBeNull()
     expect(recipeFromHash('#recipe=not-base64!!')).toBeNull()
     expect(recipeFromHash(`#recipe=${btoa('{"title":"No steps"}')}`)).toBeNull()
+  })
+
+  it('refuses a hash longer than any real recipe link', () => {
+    const padded = recipeHash({ ...recipe, summary: 'x'.repeat(MAX_RECIPE_HASH_LENGTH) })
+    expect(padded.length).toBeGreaterThan(MAX_RECIPE_HASH_LENGTH)
+    expect(recipeFromHash(padded)).toBeNull()
+  })
+
+  it('still reads the largest recipe the validator keeps', () => {
+    const largest: RecipeContent = {
+      ...recipe,
+      title: 'é'.repeat(120),
+      summary: '✓'.repeat(300),
+      ingredients: Array.from({ length: 30 }, () => '½'.repeat(160)),
+      usedIngredients: Array.from({ length: 30 }, () => 'ü'.repeat(60)),
+      steps: Array.from({ length: 20 }, () => '°'.repeat(600)),
+      healthNote: 'ñ'.repeat(300),
+    }
+    const hash = recipeHash(largest)
+    expect(hash.length).toBeLessThan(MAX_RECIPE_HASH_LENGTH)
+    expect(recipeFromHash(hash)?.steps).toHaveLength(20)
   })
 })

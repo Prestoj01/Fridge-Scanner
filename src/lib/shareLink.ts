@@ -3,6 +3,13 @@ import { parseRecipe } from './validate'
 
 const PARAM = 'recipe='
 
+/**
+ * Longest hash worth decoding. The biggest recipe `parseRecipe` keeps is about
+ * 20,000 characters, which encodes to well under this; anything longer is
+ * damaged or not a Fridge Scanner link, so it is refused before any work.
+ */
+export const MAX_RECIPE_HASH_LENGTH = 200_000
+
 function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text)
   let binary = ''
@@ -43,7 +50,7 @@ export function isRecipeHash(hash: string): boolean {
 
 /** Reads a shared recipe from a URL hash; null if it is missing or damaged. */
 export function recipeFromHash(hash: string): Recipe | null {
-  if (!isRecipeHash(hash)) return null
+  if (!isRecipeHash(hash) || hash.length > MAX_RECIPE_HASH_LENGTH) return null
   try {
     const content = parseRecipe(JSON.parse(fromBase64Url(hash.slice(PARAM.length + 1))) as unknown)
     return content ? { ...content, id: 'shared', source: 'library' } : null
